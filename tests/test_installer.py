@@ -26,7 +26,10 @@ class Installation(unittest.TestCase):
                 self.assertNotIn("@APP_DIR@", file.read_text())
                 if shutil.which("desktop-file-validate"):
                     subprocess.run(["desktop-file-validate", str(file)], check=True)
-            self.assertTrue((home / installer.APP / "edition20.py").is_file())
+            app = home / installer.APP
+            for item in ("edition20.py", "assets/windows/studio.png", "rog-native", "LICENSE", "NOTICE.md"):
+                self.assertTrue((app / item).is_file(), item)
+            self.assertIn("### Aura Creator", (app / "GUIDE.md").read_text())
             self.assertFalse((home / ".local/share/applications/rog-control-center.desktop").exists())
             config = home / ".config/ROG-G531GD/Control.ini"
             config.parent.mkdir()

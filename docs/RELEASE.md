@@ -1,4 +1,4 @@
-# ROG Control Linux v20.16.0-beta.1
+# Armoury Crate for Linux v20.16.0-beta.1
 
 **Beta publik pertama, masih dalam pengembangan.** Sudah dapat dipasang dan dicoba pada ASUS ROG Strix G531GD dengan konfigurasi yang diuji. Proyek komunitas independen.
 
@@ -24,4 +24,4 @@ sh install.sh
 
 Pastikan pemeriksaan berhasil sebelum memasang. Gunakan sesi KDE pengguna biasa tanpa sudo. Buka **ROG G531GD Control** dari menu aplikasi.
 
-[Petunjuk dan dependensi](https://github.com/Irzox24/rog-control-linux/blob/v20.16.0-beta.1/README.md) · [Laporkan perbedaan model](https://github.com/Irzox24/rog-control-linux/issues/new?template=dukungan-model.md) · [Panduan kontribusi](https://github.com/Irzox24/rog-control-linux/blob/v20.16.0-beta.1/CONTRIBUTING.md)
+[Petunjuk dan dependensi](https://github.com/Irzox24/armoury-crate-for-linux/blob/v20.16.0-beta.1/README.md) · [Laporkan perbedaan model](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md) · [Panduan kontribusi](https://github.com/Irzox24/armoury-crate-for-linux/blob/v20.16.0-beta.1/CONTRIBUTING.md)

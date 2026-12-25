@@ -1,4 +1,4 @@
-# Panduan ROG Control Linux · G531GD
+# Panduan Armoury Crate for Linux · G531GD
 
 Menu dan fungsi berbeda menurut model laptop, BIOS, driver, dan dukungan Linux.
 
@@ -30,7 +30,7 @@ Tekan **F11** untuk memakai layar penuh 1920 × 1080. **F11** atau **Esc** menge
 | Kipas | Berpindah Senyap → Performa → Turbo → Senyap. Turbo dilewati saat memakai baterai. |
 | Logo ROG | Membuka panel atau memunculkan kembali jendela yang sudah berjalan |
 
-Menu **Makro** berwarna abu-abu karena perekam makro belum tersedia. Kelima tombol fisik tetap menggunakan pemetaan yang sudah terpasang. Perintah `/usr/bin/python3 -B hotkeys.py status` di direktori sumber memeriksa kelima pintasan tanpa membaca ketikan. Gunakan `install` untuk mendaftarkan tombol kipas dan ROG setelah aplikasi terpasang atau `remove` untuk melepas kedua pintasan. Tiga tombol audio tetap dikelola KDE. Pemetaan tombol mengikuti [driver HID ASUS](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-asus.c#L1230-L1234).
+Menu **Makro** berwarna abu-abu karena perekam makro belum tersedia. Kelima tombol fisik tetap menggunakan pemetaan yang sudah terpasang. Perintah `/usr/bin/python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" status` memeriksa kelima pintasan tanpa membaca ketikan. Gunakan `install` untuk mendaftarkan tombol kipas dan ROG setelah aplikasi terpasang atau `remove` untuk melepas kedua pintasan. Tiga tombol audio tetap dikelola KDE. Pemetaan tombol mengikuti [driver HID ASUS](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-asus.c#L1230-L1234).
 
 ### Mode Pengoperasian
 
@@ -98,7 +98,7 @@ Buka **Pencahayaan & Aura Sync → Efek Aura → Aura Creator** atau **Perangkat
 
 **Pemulihan saat login** memakai profil terakhir yang berhasil diputar, tersimpan dalam `~/.config/ROG-G531GD/Control.ini`. Minimalkan jendela untuk membiarkannya berjalan. Keluar dari aplikasi mengakhiri pemutaran saat ini dan mempertahankan pilihan untuk login berikutnya. Memilih efek pengganti di Efek Aura atau mengatur kecerahan ke nol dari panel membatalkan pemulihan profil tersebut.
 
-**Data referensi.** Profil yt memakai kurva dari `assets/windows/yt-program.json`, 16 titik sunting dan target 40 pembaruan per detik. Profil **1** dan **SaveFile** menggunakan interpolasi sampel warna. **POLICE** mempertahankan pergantian tajamnya. Panel menggunakan pemetaan `SingleZone` dan `Lightbar*` melalui `DirectAddressingRaw` pada asusd 6.3.2. Pengujian fisik G531GD mengonfirmasi satu zona keyboard dan enam zona light bar dengan urutan uji merah, jingga, hijau, sian, biru dan magenta dari kiri.
+**Data referensi.** Profil yt memakai kurva dari `src/assets/windows/yt-program.json`, 16 titik sunting dan target 40 pembaruan per detik. Profil **1** dan **SaveFile** menggunakan interpolasi sampel warna. **POLICE** mempertahankan pergantian tajamnya. Panel menggunakan pemetaan `SingleZone` dan `Lightbar*` melalui `DirectAddressingRaw` pada asusd 6.3.2. Pengujian fisik G531GD mengonfirmasi satu zona keyboard dan enam zona light bar dengan urutan uji merah, jingga, hijau, sian, biru dan magenta dari kiri.
 
 ### Tampilan dan kontrol
 

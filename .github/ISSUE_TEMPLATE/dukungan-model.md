@@ -10,7 +10,7 @@ title: "[Dukungan model] "
 - Versi BIOS
 - CPU dan GPU
 - Distribusi, kernel dan desktop
-- Versi asusd dan versi ROG Control Linux
+- Versi asusd dan versi Armoury Crate for Linux
 - Jumlah zona keyboard dan light bar, jika diketahui
 
 ## Menu atau fitur

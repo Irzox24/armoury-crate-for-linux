@@ -13,7 +13,7 @@ title: "[Model support] "
 - BIOS version
 - CPU and GPU
 - Linux distribution, kernel, and desktop
-- asusd version and ROG Control Linux version, if installed
+- asusd version and Armoury Crate for Linux version, if installed
 - Keyboard zones and light bar segments, if known
 
 ## Menu or feature
@@ -26,4 +26,4 @@ title: "[Model support] "
 
 ## Optional screenshots or test results
 
-Attach a cropped screenshot or paste relevant output from the [read-only checks](https://github.com/Irzox24/rog-control-linux/blob/main/CONTRIBUTING.en.md#report-a-model-or-a-missing-menu). You can submit this report without installing the app.
+Attach a cropped screenshot or paste relevant output from the [read-only checks](https://github.com/Irzox24/armoury-crate-for-linux/blob/main/docs/CONTRIBUTING.en.md#report-a-model-or-a-missing-menu). You can submit this report without installing the app.

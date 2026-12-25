@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-exec /usr/bin/python3 -B installer.py "$@"
+exec /usr/bin/python3 -B packaging/installer.py "$@"

@@ -8,7 +8,10 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
+PACKAGING = Path(__file__).resolve().parent
+ROOT = PACKAGING.parent
+SOURCE = ROOT / "src"
+sys.path.insert(0, str(SOURCE))
 UNIT = "rog-g531gd-lightbar.service"
 APP = Path(".local/share/rog-g531gd")
 LAUNCHERS = {
@@ -68,23 +71,29 @@ def launcher(name, home):
     path = str(home / APP)
     if any(c in path for c in '\n\r"\\$%`'):
         raise RuntimeError("Lokasi HOME tidak sesuai dengan format peluncur desktop.")
-    return (ROOT / (name + ".in")).read_text().replace("@APP_DIR@", path).encode()
+    return (PACKAGING / (name + ".in")).read_text().replace("@APP_DIR@", path).encode()
 
 
 def files(home, theme_only=False):
     for name, parent in LAUNCHERS.items():
         yield home / parent / name, launcher(name, home), 0o644
     for src, dst in ICONS.items():
-        yield home / dst, (ROOT / src).read_bytes(), 0o644
+        yield home / dst, (SOURCE / src).read_bytes(), 0o644
     if not theme_only:
-        yield home / ".config/systemd/user" / UNIT, (ROOT / UNIT).read_bytes(), 0o644
-    for item in (ROOT / "MANIFEST").read_text().splitlines():
+        yield home / ".config/systemd/user" / UNIT, (PACKAGING / UNIT).read_bytes(), 0o644
+    for item in (PACKAGING / "MANIFEST").read_text().splitlines():
         rel = Path(item)
         if rel.is_absolute() or ".." in rel.parts:
             raise RuntimeError("Entri MANIFEST tidak valid.")
         if theme_only and item == "aura.py":
             continue
-        yield home / APP / rel, (ROOT / rel).read_bytes(), 0o755 if item == "rog-native" else 0o644
+        # Keep the installed layout stable across source tree reorganizations.
+        base = SOURCE
+        if item in ("LICENSE", "README.md"):
+            base = ROOT
+        elif item in ("GUIDE.md", "NOTICE.md"):
+            base = ROOT / "docs"
+        yield home / APP / rel, (base / rel).read_bytes(), 0o755 if item == "rog-native" else 0o644
 
 
 def deploy(entries):
@@ -99,7 +108,7 @@ def deploy(entries):
 def remove(home):
     service = home / ".config/systemd/user" / UNIT
     entries = list(files(home))
-    if service.exists() and service.read_bytes() == (ROOT / UNIT).read_bytes():
+    if service.exists() and service.read_bytes() == (PACKAGING / UNIT).read_bytes():
         subprocess.run(["systemctl", "--user", "disable", "--now", UNIT], check=True)
     for path, data, _ in entries:
         if path.is_symlink() or (path.exists() and path.read_bytes() != data):
@@ -111,7 +120,7 @@ def remove(home):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ROG Control Linux untuk ASUS G531GD")
+    parser = argparse.ArgumentParser(description="Armoury Crate for Linux untuk ASUS G531GD")
     actions = parser.add_mutually_exclusive_group()
     for action in ("check", "theme-only", "uninstall"):
         actions.add_argument("--" + action, action="store_true")
@@ -143,4 +152,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"ROG Control Linux — {exc}")
+        sys.exit(f"Armoury Crate for Linux — {exc}")

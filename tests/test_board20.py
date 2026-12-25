@@ -16,7 +16,7 @@ class KeyboardPreview(TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
-        cls.ref = QPixmap(str(Path(__file__).parent / "assets/windows/studio.png"))
+        cls.ref = QPixmap(str(Path(__file__).resolve().parents[1] / "src/assets/windows/studio.png"))
 
     def render(self, rgb):
         image = self.ref.copy(KEYBOARD).toImage()

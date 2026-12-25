@@ -14,4 +14,4 @@ __pycache__/
 backup/
 audit/
 dist/
-assets/rog.ttf
+src/assets/rog.ttf

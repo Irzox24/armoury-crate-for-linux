@@ -521,7 +521,10 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
 
     def guide(self):
         # Only the local Creator instructions belong in the editor's help dialog.
-        text = (ASSETS.parent / "GUIDE.md").read_text(encoding="utf-8")
+        guide = ASSETS.parent / "GUIDE.md"
+        if not guide.is_file():
+            guide = ASSETS.parent.parent / "docs" / "GUIDE.md"
+        text = guide.read_text(encoding="utf-8")
         chapter = text.partition("### Aura Creator")[2].split("\n### ", 1)[0].strip()
         if not chapter:
             raise RuntimeError("Panduan Aura Creator tidak ditemukan.")

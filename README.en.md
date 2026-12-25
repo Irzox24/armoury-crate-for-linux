@@ -1,18 +1,17 @@
-# ROG Control Linux
+# Armoury Crate for Linux
 
 [Bahasa Indonesia](README.md) · **English**
 
-**Public beta · v20.16.0-beta.1 · Under active development**
+A community control panel for the **ROG Strix G531GD** on Linux. Monitor sensors, switch power profiles, and control the keyboard and six light bar zones. This independent beta has an Indonesian interface and is unaffiliated with ASUS.
 
-ROG Control Linux is a community-built control panel for the **ASUS ROG Strix G531GD**. It brings system monitoring, power profiles, and an Aura lighting editor to KDE Plasma. The interface is in Indonesian and draws on the 20th anniversary edition of Armoury Crate. This project is independent of ASUS.
+[Download beta](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) · [Installation](#install-on-a-g531gd) · [Contribute](docs/CONTRIBUTING.en.md) · [Issues](https://github.com/Irzox24/armoury-crate-for-linux/issues)
 
-[Download the beta](https://github.com/Irzox24/rog-control-linux/releases/tag/v20.16.0-beta.1) · [Installation](#install-on-a-g531gd) · [Contribute](CONTRIBUTING.en.md) · [Report an issue](https://github.com/Irzox24/rog-control-linux/issues)
+![G531GD dashboard showing system sensors and power profiles](docs/beranda.png)
 
-**Have a different ROG laptop?** You can help without installing the app. [Report your model and its Armoury Crate menus](https://github.com/Irzox24/rog-control-linux/issues/new?template=model-support.md) or [help implement support](CONTRIBUTING.en.md#adding-a-laptop-model).
+**Available menus vary by ROG model.** This beta targets the G531GD. Unavailable controls are grayed out. [Request support for another model](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=model-support.md).
 
-![G531GD dashboard showing CPU and GPU readings, fan speeds, memory usage, and power profiles](docs/beranda.png)
-
-## Hardware support
+<details>
+<summary>Hardware support</summary>
 
 This beta uses the G531GD hardware layout. Two laptops with similar Armoury Crate menus can have different lighting controllers, fan controls, sensors, and power profiles. The BIOS, Linux kernel, and `asusd` version also affect which features work.
 
@@ -24,7 +23,10 @@ This beta uses the G531GD hardware layout. Two laptops with similar Armoury Crat
 
 Grayed-out controls indicate unavailable or unfinished features. Examples include Aura Wallpaper, the macro recorder, display settings, and Aura AI. A sensor reading of `--` means the data is unavailable.
 
-## What you can try
+</details>
+
+<details>
+<summary>What you can try</summary>
 
 The Indonesian labels below match the controls in the app.
 
@@ -37,6 +39,8 @@ The Indonesian labels below match the controls in the app.
 | Aura effects | Aura Creator |
 | --- | --- |
 | ![Aura effect picker and profile controls](docs/aura-sync.png) | ![Lighting zones, layers, and timeline in the Creator editor](docs/aura-creator.png) |
+
+</details>
 
 ## Install on a G531GD
 
@@ -55,11 +59,11 @@ Open a terminal in your regular KDE session. The beta requires system Python, Py
    sudo apt install python3 python3-pyqt6 python3-dbus python3-gi libqt6svg6 desktop-file-utils
    ```
 
-3. Extract the [release archive](https://github.com/Irzox24/rog-control-linux/releases/tag/v20.16.0-beta.1) and open the folder containing `install.sh`. Alternatively, clone the release tag.
+3. Extract the [release archive](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) and open the folder containing `install.sh`. Alternatively, clone the release tag.
 
    ```sh
-   git clone --branch v20.16.0-beta.1 https://github.com/Irzox24/rog-control-linux.git
-   cd rog-control-linux
+   git clone --branch v20.16.0-beta.1 https://github.com/Irzox24/armoury-crate-for-linux.git
+   cd armoury-crate-for-linux
    ```
 
 4. Run the read-only compatibility check. If it fails, review the message before proceeding. A message containing **belum didukung** means the model is unsupported.
@@ -87,26 +91,29 @@ The installer places the app in `~/.local/share/rog-g531gd`, adds a KDE launcher
 | Manual fan control | `pkexec`, active `intel_pstate`, and compatible ASUS fan controls |
 | NVIDIA telemetry | `nvidia-smi` |
 
-## Shortcuts, updates, and removal
+<details>
+<summary>Shortcuts, updates, and removal</summary>
 
-To enable the fan and ROG logo keys after installation, run these commands from the source folder. Check KDE for shortcut conflicts first. KDE continues to manage volume and microphone controls.
+To enable the fan and ROG logo keys after installation, run these commands. Check KDE for shortcut conflicts first. KDE continues to manage volume and microphone controls.
 
 ```sh
-python3 -B hotkeys.py status
-python3 -B hotkeys.py install
+python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" status
+python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" install
 ```
 
 To update, close the app and run the installer from the new release. To uninstall, close the panel and use the source folder for the installed version. Skip the first command if you never installed the shortcuts.
 
 ```sh
-python3 -B hotkeys.py remove
+python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" remove
 sh install.sh --uninstall
 ```
 
-Removal preserves profiles, settings, and locally modified files. The [detailed feature guide](GUIDE.md) is currently available in Indonesian.
+Removal preserves profiles, settings, and locally modified files. The [detailed feature guide](docs/GUIDE.md) is currently available in Indonesian.
+
+</details>
 
 ## Contributing and licensing
 
-Start with the [English contribution guide](CONTRIBUTING.en.md) for hardware reports, development setup, tests, and pull requests. Use the `main` branch for development.
+Start with the [English contribution guide](docs/CONTRIBUTING.en.md) for hardware reports, development setup, tests, and pull requests. Use the `main` branch for development.
 
-The original project code is licensed under [GPL-3.0-only](LICENSE). Third-party artwork, trademarks, and fonts have separate terms. See [third-party notices](NOTICE.md) in Indonesian and the [Selawik font license](assets/text/LICENSE.txt).
+The original project code is licensed under [GPL-3.0-only](LICENSE). Third-party artwork, trademarks, and fonts have separate terms. See [third-party notices](docs/NOTICE.md) in Indonesian and the [Selawik font license](src/assets/text/LICENSE.txt).

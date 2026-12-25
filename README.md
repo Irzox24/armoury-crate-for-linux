@@ -1,16 +1,17 @@
-# ROG Control Linux
+# Armoury Crate for Linux
 
 **Bahasa Indonesia** · [English](README.en.md)
 
-**Beta publik · v20.16.0-beta.1 · Masih dalam pengembangan**
+Panel komunitas untuk **ROG Strix G531GD** di Linux. Pantau sensor, ganti profil daya, dan atur lampu keyboard serta enam zona light bar. Proyek ini independen dari ASUS dan masih dalam tahap beta.
 
-Panel komunitas untuk mengatur **ASUS ROG Strix G531GD** di Linux. Rilis awal ini sudah bisa dipasang dan dicoba pada konfigurasi yang diuji. Antarmuka berbahasa Indonesia mengikuti tampilan Armoury Crate edisi 20 tahun dan menyediakan editor pencahayaan bergaya Aura Creator. Proyek ini dikembangkan secara independen dari ASUS.
-
-[Unduh versi beta](https://github.com/Irzox24/rog-control-linux/releases/tag/v20.16.0-beta.1) · [Panduan fitur](GUIDE.md) · [Dukungan model lain](CONTRIBUTING.md) · [Laporkan masalah](https://github.com/Irzox24/rog-control-linux/issues)
+[Unduh beta](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) · [Instalasi](#instalasi-di-g531gd) · [Panduan](docs/GUIDE.md) · [Kontribusi](CONTRIBUTING.md)
 
 ![Beranda G531GD dengan sensor dan pilihan mode](docs/beranda.png)
 
-## Apakah laptop saya didukung?
+**Menu berbeda pada setiap model ROG.** Beta ini khusus G531GD. Fitur yang belum tersedia ditandai abu-abu. [Usulkan model lain](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md).
+
+<details>
+<summary>Apakah laptop saya didukung?</summary>
 
 > **Menu bisa berbeda di setiap laptop ROG.** Daftar menu dan pemetaan perangkat pada versi ini mengikuti G531GD. Dua laptop yang sama-sama memakai Armoury Crate di Windows bisa memiliki pengontrol lampu, sensor, profil daya, dan pengaturan kipas yang berbeda. BIOS, kernel, serta versi asusd juga memengaruhi fitur yang tersedia di Linux.
 
@@ -20,9 +21,12 @@ Panel komunitas untuk mengatur **ASUS ROG Strix G531GD** di Linux. Rilis awal in
 | G531GD dengan konfigurasi berbeda | Jalankan pemeriksaan dahulu. Fungsi bergantung pada perangkat yang terdeteksi |
 | Model ROG lainnya | Belum teruji. Pemasang berhenti sebelum menulis berkas. Kontribusi dukungan model baru dipersilakan |
 
-**Menu abu-abu** menandai fungsi yang belum dikembangkan atau belum tersedia. Contohnya Wallpaper Aura, perekam Makro, Pengaturan Tampilan dan Aura AI. Sensor tanpa bacaan menampilkan `--`. Bila ada menu pada laptop Anda yang belum muncul di sini, [kirim laporan model](https://github.com/Irzox24/rog-control-linux/issues/new?template=dukungan-model.md).
+**Menu abu-abu** menandai fungsi yang belum dikembangkan atau belum tersedia. Contohnya Wallpaper Aura, perekam Makro, Pengaturan Tampilan dan Aura AI. Sensor tanpa bacaan menampilkan `--`. Bila ada menu pada laptop Anda yang belum muncul di sini, [kirim laporan model](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md).
 
-## Yang bisa dicoba
+</details>
+
+<details>
+<summary>Yang bisa dicoba</summary>
 
 - **Beranda** memantau frekuensi, beban, suhu, RAM, penyimpanan dan RPM kipas sesuai sensor yang terbaca.
 - **Mode operasi** menyediakan Linux, Senyap, Performa dan Turbo. Turbo memerlukan adaptor. Pada perangkat uji, Manual mengatur kedua kipas bersama ke otomatis atau penuh. Kurva kipas CPU dan GPU terpisah belum tersedia.
@@ -32,6 +36,8 @@ Panel komunitas untuk mengatur **ASUS ROG Strix G531GD** di Linux. Rilis awal in
 | Efek Aura | Aura Creator |
 | --- | --- |
 | ![Pengaturan efek](docs/aura-sync.png) | ![Editor lapisan dan waktu](docs/aura-creator.png) |
+
+</details>
 
 ## Instalasi di G531GD
 
@@ -55,8 +61,8 @@ Gunakan terminal dari sesi KDE pengguna biasa. Siapkan Python sistem, PyQt6 deng
 3. Ekstrak arsip rilis dan buka terminal di folder yang berisi `install.sh`. Anda juga bisa menggunakan Git.
 
    ```sh
-   git clone --branch v20.16.0-beta.1 https://github.com/Irzox24/rog-control-linux.git
-   cd rog-control-linux
+   git clone --branch v20.16.0-beta.1 https://github.com/Irzox24/armoury-crate-for-linux.git
+   cd armoury-crate-for-linux
    ```
 
 4. Periksa kecocokan. Perintah pertama hanya membaca sistem. Jika berhasil, tutup sesi Manual atau editor lama dan pasang sebagai pengguna biasa.
@@ -70,24 +76,27 @@ Gunakan terminal dari sesi KDE pengguna biasa. Siapkan Python sistem, PyQt6 deng
 
 Pemasang menaruh aplikasi di `~/.local/share/rog-g531gd`, membuat peluncur KDE dan entri login, lalu mengaktifkan `rog-g531gd-lightbar.service` untuk sesi pengguna. Layanan dapat menyinkronkan lampu saat mulai. Preferensi disimpan di `~/.config/ROG-G531GD`. Jangan jalankan pemasang dengan sudo.
 
-## Pintasan, pembaruan dan penghapusan
+<details>
+<summary>Pintasan, pembaruan dan penghapusan</summary>
 
-Untuk tombol kipas dan logo ROG, jalankan dari folder sumber setelah memasang aplikasi. Jika tombol sudah digunakan, periksa konflik di KDE. Volume dan mikrofon tetap dikelola KDE.
+Untuk tombol kipas dan logo ROG, jalankan perintah berikut setelah memasang aplikasi. Jika tombol sudah digunakan, periksa konflik di KDE. Volume dan mikrofon tetap dikelola KDE.
 
 ```sh
-python3 -B hotkeys.py status
-python3 -B hotkeys.py install
+python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" status
+python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" install
 ```
 
 Untuk memperbarui, tutup aplikasi dan jalankan kembali pemasang dari rilis baru. Untuk menghapus, tutup panel dan gunakan folder rilis yang sama. Jalankan baris pertama hanya jika sebelumnya memasang pintasan.
 
 ```sh
-python3 -B hotkeys.py remove
+python3 -B "$HOME/.local/share/rog-g531gd/hotkeys.py" remove
 sh install.sh --uninstall
 ```
 
-Profil, konfigurasi, dan berkas lokal yang telah diubah dipertahankan. [Panduan fitur](GUIDE.md) menjelaskan cara menghentikan Manual dan mengubah perilaku lampu.
+Profil, konfigurasi, dan berkas lokal yang telah diubah dipertahankan. [Panduan fitur](docs/GUIDE.md) menjelaskan cara menghentikan Manual dan mengubah perilaku lampu.
+
+</details>
 
 ## Pengembangan dan lisensi
 
-Lihat [panduan kontribusi](CONTRIBUTING.md) untuk memetakan model baru dan menjalankan pengujian. Kode asli proyek menggunakan [GPL-3.0-only](LICENSE). Lisensi dan keterangan materi pihak ketiga tercantum di [NOTICE.md](NOTICE.md).
+Lihat [panduan kontribusi](CONTRIBUTING.md) untuk memetakan model baru dan menjalankan pengujian. Kode asli proyek menggunakan [GPL-3.0-only](LICENSE). Lisensi dan keterangan materi pihak ketiga tercantum di [NOTICE.md](docs/NOTICE.md).
