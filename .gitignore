@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+*.ini
+*.log
+*.key
+*.pem
+*.exe
+*.zip
+*.tar.gz
+backup/
+audit/
+dist/
+assets/rog.ttf

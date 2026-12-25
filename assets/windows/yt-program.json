@@ -1,0 +1,197 @@
+[
+  {
+    "id": "Music0",
+    "zones": [
+      5,
+      2
+    ],
+    "hls": [
+      0.666666666666667,
+      0.5,
+      1.0
+    ],
+    "waves": {},
+    "audio": {
+      "audiotype": 23,
+      "decayeffect": 0,
+      "audiostrength": 0
+    }
+  },
+  {
+    "id": "Music1",
+    "zones": [
+      4,
+      3
+    ],
+    "hls": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "waves": {
+      "HUE": {
+        "kind": "ShortPathLinearWave",
+        "hz": 0.175,
+        "min": 0.0,
+        "max": 1.0,
+        "nodes": [
+          [
+            0.0,
+            0.649999999736125
+          ],
+          [
+            0.0,
+            0.649999999736125
+          ],
+          [
+            0.5,
+            0.0
+          ],
+          [
+            1.0,
+            0.649999999736125
+          ]
+        ]
+      },
+      "LIGHTNESS": {
+        "kind": "CustomLinearWave",
+        "hz": 0.175,
+        "min": 0.0,
+        "max": 1.0,
+        "nodes": [
+          [
+            0.0,
+            0.470588237047195
+          ],
+          [
+            0.0,
+            0.470588237047195
+          ],
+          [
+            0.5,
+            0.5
+          ],
+          [
+            1.0,
+            0.470588237047195
+          ]
+        ]
+      }
+    },
+    "audio": {
+      "audiotype": 33,
+      "decayeffect": 0,
+      "audiostrength": 100
+    }
+  },
+  {
+    "id": "Static5",
+    "zones": [
+      0
+    ],
+    "hls": [
+      0.833333333333333,
+      0.5,
+      1.0
+    ],
+    "waves": {}
+  },
+  {
+    "id": "Music6",
+    "zones": [
+      5,
+      2
+    ],
+    "hls": [
+      0.796078433593114,
+      0.5,
+      1.0
+    ],
+    "waves": {},
+    "audio": {
+      "audiotype": 21,
+      "decayeffect": 0,
+      "audiostrength": 100
+    }
+  },
+  {
+    "id": "Music7",
+    "zones": [
+      6,
+      1
+    ],
+    "hls": [
+      0.83137254913648,
+      0.5,
+      1.0
+    ],
+    "waves": {},
+    "audio": {
+      "audiotype": 15,
+      "decayeffect": 0,
+      "audiostrength": 0,
+      "isBeadEnable": 1,
+      "brightness": 200,
+      "beadingspeed": 4
+    }
+  },
+  {
+    "id": "Star8",
+    "zones": [
+      0
+    ],
+    "hls": [
+      0.787581702073415,
+      0.5,
+      1.0
+    ],
+    "waves": {
+      "ALPHA": {
+        "kind": "SineWave",
+        "hz": 0.15,
+        "min": 0.0,
+        "max": 1.0,
+        "nodes": []
+      },
+      "LIGHTNESS": {
+        "kind": "SineWave",
+        "hz": 0.15,
+        "min": 0.0,
+        "max": 0.5,
+        "nodes": []
+      }
+    }
+  },
+  {
+    "id": "Star9",
+    "zones": [
+      6,
+      1,
+      4,
+      3,
+      5,
+      2
+    ],
+    "hls": [
+      0.765079360426554,
+      0.394117660820484,
+      0.522388067037551
+    ],
+    "waves": {
+      "ALPHA": {
+        "kind": "SineWave",
+        "hz": 0.15,
+        "min": 0.0,
+        "max": 1.0,
+        "nodes": []
+      },
+      "LIGHTNESS": {
+        "kind": "SineWave",
+        "hz": 0.15,
+        "min": 0.0,
+        "max": 0.394117660820484,
+        "nodes": []
+      }
+    }
+  }
+]

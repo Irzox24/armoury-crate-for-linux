@@ -1,0 +1,22 @@
+#!/bin/sh
+# rog-control-center 6.3.2 opens the PNGs below by absolute path.
+# Only this process sees the substitutions. No root access or system file edits.
+set -eu
+src="$HOME/.local/share/rog-g531gd/assets/rog"
+dst=/usr/share/icons/hicolor/512x512/apps
+program=/usr/bin/rog-control-center
+if [ ! -x /usr/bin/bwrap ] || [ ! -f "$src/asus_notif_red.png" ]; then
+    exec "$program" "$@"
+fi
+for color in red green white blue; do
+    if [ ! -f "$dst/asus_notif_$color.png" ] || [ ! -f "$src/asus_notif_$color.png" ]; then
+        exec "$program" "$@"
+    fi
+done
+exec /usr/bin/bwrap --bind / / --dev-bind /dev /dev \
+    --ro-bind "$src/asus_notif_red.png" "$dst/rog-control-center.png" \
+    --ro-bind "$src/asus_notif_red.png" "$dst/asus_notif_red.png" \
+    --ro-bind "$src/asus_notif_green.png" "$dst/asus_notif_green.png" \
+    --ro-bind "$src/asus_notif_blue.png" "$dst/asus_notif_blue.png" \
+    --ro-bind "$src/asus_notif_white.png" "$dst/asus_notif_white.png" \
+    -- "$program" "$@"

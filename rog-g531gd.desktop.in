@@ -1,0 +1,31 @@
+[Desktop Entry]
+Type=Application
+Name=ROG G531GD Control
+GenericName=Kontrol laptop ROG
+Comment=Edition 20 • Pantau perangkat, atur performa, baterai, Aura RGB dan light bar
+Icon=rog-fearless-eye
+Exec=/usr/bin/python3 -B "@APP_DIR@/edition20.py"
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=ASUS;Armoury;Aura Creator;Edition 20;Aura;Lightbar;Fan;Kipas;RGB;
+Actions=Creator;Demo;Classic;Sync;Original;
+
+[Desktop Action Creator]
+Name=Buka Aura Creator
+Exec=/usr/bin/python3 -B "@APP_DIR@/edition20.py" --creator
+
+[Desktop Action Demo]
+Name=Demo pelangi di layar
+Exec=/usr/bin/python3 -B "@APP_DIR@/demo_creator.py"
+
+[Desktop Action Sync]
+Name=Sinkronkan ulang light bar
+Exec=/usr/bin/python3 -B "@APP_DIR@/aura.py" sync
+
+[Desktop Action Original]
+Name=Buka ROG Control Center bawaan
+Exec="@APP_DIR@/rog-native"
+
+[Desktop Action Classic]
+Name=Panel klasik
+Exec=/usr/bin/python3 -B "@APP_DIR@/panel.py"

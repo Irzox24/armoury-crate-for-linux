@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aura Creator G531GD
+Comment=Pulihkan profil Aura Creator yang terakhir diterapkan saat masuk KDE
+Icon=rog-fearless-eye
+Exec=/usr/bin/python3 -B "@APP_DIR@/edition20.py" --restore-lighting
+Terminal=false
+OnlyShowIn=KDE;
+StartupNotify=false
