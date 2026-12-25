@@ -1,5 +1,7 @@
 # Dukungan untuk model ROG lain
 
+**Bahasa Indonesia** · [English](CONTRIBUTING.en.md)
+
 Tujuan pertama saat menambah model adalah memastikan aplikasi hanya menawarkan fitur yang benar-benar tersedia. G531GD menjadi referensi pertama. Nama menu di Armoury Crate bisa membantu identifikasi, tetapi perangkat dengan menu serupa dapat menggunakan protokol berbeda.
 
 ## Mengusulkan model

@@ -1,5 +1,7 @@
 # ROG Control Linux
 
+**Bahasa Indonesia** · [English](README.en.md)
+
 **Beta publik · v20.16.0-beta.1 · Masih dalam pengembangan**
 
 Panel komunitas untuk mengatur **ASUS ROG Strix G531GD** di Linux. Rilis awal ini sudah bisa dipasang dan dicoba pada konfigurasi yang diuji. Antarmuka berbahasa Indonesia mengikuti tampilan Armoury Crate edisi 20 tahun dan menyediakan editor pencahayaan bergaya Aura Creator. Proyek ini dikembangkan secara independen dari ASUS.
