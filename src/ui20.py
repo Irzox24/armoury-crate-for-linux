@@ -141,11 +141,11 @@ def register_font():
 
 
 @lru_cache(maxsize=512)
-def fitted_font(px, width, caption, bold=False):
+def fitted_font(px, width, caption, bold=False, *, laptop=False):
     """Typeset desktop labels and numeric readouts with the same fallback as Qt widgets."""
     rog = register_font()
     face = QFont()
-    if caption in LAPTOP_NAMES:
+    if laptop or caption in LAPTOP_NAMES:
         face.setFamilies([rog, TEXT_FAMILY])
         if rog == TEXT_FAMILY:
             face.setWeight(QFont.Weight.Bold)
@@ -168,7 +168,7 @@ def font(p, size, bold=False):
     p.setFont(fitted_font(size, 0, "", bold))
 
 
-def tx(p, x, cy, w, s, size=17, c=MUTED, a="l", bold=False):
+def tx(p, x, cy, w, s, size=17, c=MUTED, a="l", bold=False, *, laptop=False):
     """Lay out at final size, with the baseline aligned to a screen pixel."""
     caption = str(s)
     if not caption or w <= 0:
@@ -179,7 +179,7 @@ def tx(p, x, cy, w, s, size=17, c=MUTED, a="l", bold=False):
     px = max(9 if size >= 14 else 8, round(abs(transform.m22()) * size))
     p.save()
     p.resetTransform()
-    p.setFont(fitted_font(px, round(width), caption, bold))
+    p.setFont(fitted_font(px, round(width), caption, bold, laptop=laptop))
     fm = p.fontMetrics()
     advance = fm.horizontalAdvance(caption)
     if advance > width + 1:
@@ -415,7 +415,7 @@ def home(w, p):
     image(d.laptop, d.cx - d.laptop[2] * s / 2, d.device_y, s)
     width = min(470 * max(0.6, s), w.frame.space * 0.415)
     for offset, caption, px in [
-        (372, "ROG Strix", max(13, round(28 * s))),
+        (372, w.laptop.name, max(13, round(28 * s))),
         (403, "Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz", max(9, round(15 * s))),
         (430, "NVIDIA GeForce GTX 1050 GDDR5 @ 4GB 128 bits", max(9, round(15 * s))),
     ]:
@@ -428,6 +428,7 @@ def home(w, p):
             px,
             fg if offset == 372 else dim,
             "m",
+            laptop=offset == 372,
         )
     device_card(p, d, fg, dim)
     heading(155, "Penggunaan Sistem")

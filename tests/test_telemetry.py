@@ -21,6 +21,40 @@ class TelemetryTest(TestCase):
         path.write_text(str(value))
         return path
 
+    def test_strix_name_and_local_alias_do_not_change_model(self):
+        self.sensor("sys_vendor", "ASUSTeK COMPUTER INC.")
+        self.sensor("product_family", "ROG Strix")
+        self.sensor("product_name", "ROG Strix G531GD_G531GD")
+        self.sensor("board_name", "G531GD")
+        self.assertEqual(telemetry.laptop_identity(self.root).label, "ROG Strix G (G531GD)")
+        prefs = Mock()
+        prefs.value.return_value = " ROG  Strix G15 "
+        laptop = telemetry.laptop_identity(self.root, prefs)
+        prefs.value.assert_called_once_with("displayName/G531GD", "")
+        self.assertEqual(laptop.name, "ROG Strix G15")
+        self.assertEqual(laptop.label, "ROG Strix G15 (G531GD)")
+        self.assertEqual(laptop.model, "G531GD")
+
+    def test_specific_product_or_family_is_preserved(self):
+        self.sensor("product_family", "ROG Strix")
+        self.sensor("product_name", "ROG Strix G15 G513RC_G513RC")
+        self.assertEqual(telemetry.laptop_identity(self.root).label, "ROG Strix G15 (G513RC)")
+        self.sensor("product_name", "ROG Strix G713QR_G713QR")
+        self.sensor("product_family", "ROG Strix G17")
+        self.sensor("board_name", "G713QR")
+        prefs = Mock()
+        prefs.value.side_effect = {"displayName/G531GD": "ROG Strix G15"}.get
+        self.assertEqual(telemetry.laptop_identity(self.root, prefs).label, "ROG Strix G17 (G713QR)")
+
+    def test_missing_or_generic_dmi_never_invents_a_strix(self):
+        self.assertEqual(telemetry.laptop_identity(self.root).label, "Laptop")
+        self.sensor("product_name", "System Product Name")
+        self.sensor("board_name", "To Be Filled By O.E.M.")
+        self.sensor("product_family", "Default string")
+        self.assertEqual(telemetry.laptop_identity(self.root).label, "Laptop")
+        self.sensor("board_name", "ABC123")
+        self.assertEqual(telemetry.laptop_identity(self.root).label, "ABC123")
+
     def test_cpu_load_uses_counter_deltas_excluding_iowait(self):
         load, sample = telemetry.cpu_usage("cpu 10 0 0 80 10 0 0 0", None)
         self.assertIsNone(load)

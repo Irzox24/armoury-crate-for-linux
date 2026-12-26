@@ -21,6 +21,8 @@ This beta uses the G531GD hardware layout. Two laptops with similar Armoury Crat
 | Other G531GD configurations | Run the compatibility check first. Available features depend on the hardware detected. |
 | Other ROG models | Untested. The installer stops before writing files on unsupported boards. |
 
+Home reads the laptop name from the BIOS. To customize the name on Home only, quit the app and add `G531GD=My laptop` under `[displayName]` in `~/.config/ROG-G531GD/Control.ini`. Remove that line to restore automatic naming.
+
 Grayed-out controls indicate unavailable or unfinished features. Examples include Aura Wallpaper, the macro recorder, display settings, and Aura AI. A sensor reading of `--` means the data is unavailable.
 
 </details>

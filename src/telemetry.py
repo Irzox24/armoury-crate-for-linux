@@ -17,6 +17,51 @@ def _read(path):
         return ""
 
 
+@dataclass(frozen=True)
+class Laptop:
+    name: str
+    model: str
+
+    @property
+    def label(self):
+        if self.model and self.model.casefold() not in self.name.casefold():
+            return f"{self.name} ({self.model})"
+        return self.name
+
+
+def laptop_identity(dmi=Path("/sys/class/dmi/id"), prefs=None):
+    """Read display labels once. Never use these aliases to authorize hardware access."""
+    def clean(value):
+        text = " ".join(value.split()) if isinstance(value, str) else ""
+        if text.casefold().rstrip(".") in {
+            "unknown", "none", "default string", "to be filled by o.e.m",
+            "system product name", "system family", "base board product name",
+        } or "<" in text or ">" in text:
+            return ""
+        return text[:80]
+
+    family = clean(_read(dmi / "product_family"))
+    product = clean(_read(dmi / "product_name"))
+    board = clean(_read(dmi / "board_name"))
+    # ASUS often repeats the board twice, e.g. "ROG Strix G15 G513RC_G513RC".
+    product = re.sub(r"\b([A-Z0-9-]+)_\1$", r"\1", product, flags=re.I)
+    model = board
+    if not model:
+        code = re.search(r"\b(G\d{3}[A-Z0-9]+)$", product, re.I)
+        model = code.group(1).upper() if code else ""
+    name = product
+    if model:
+        name = re.sub(rf"(?:^|[ _]){re.escape(model)}$", "", product, flags=re.I)
+    if not name or family.casefold().startswith(name.casefold() + " "):
+        name = family
+    if board.upper() == "G531GD" and _read(dmi / "sys_vendor").upper().startswith("ASUS"):
+        if name.casefold() in ("", "rog strix", "rog"):
+            name = "ROG Strix G"
+    if prefs is not None and re.fullmatch(r"[A-Za-z0-9.-]+", board):
+        name = clean(prefs.value(f"displayName/{board.upper()}", "")) or name
+    return Laptop(name or model or "Laptop", model)
+
+
 def cpu_usage(stat, previous):
     fields = stat.partition("\n")[0].split()
     if len(fields) < 5 or fields[0] != "cpu":

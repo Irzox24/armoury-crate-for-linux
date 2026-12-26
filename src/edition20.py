@@ -32,6 +32,7 @@ import login20
 import operating
 import pages20
 import scroll20
+import telemetry
 import ui20
 from features import ACCENTS, PAGES, AuraPages, Library, settings
 from panel import Panel, application, combo
@@ -212,6 +213,7 @@ class Edition(AuraPages, Panel):
     def __init__(self):
         self.rogfont = ui20.register_font()
         self.prefs = settings()
+        self.laptop = telemetry.laptop_identity(prefs=self.prefs)
         self.accent = ACCENTS["ROG 20th"]
         super().__init__()
         if self.landing.currentText() != "Home":
@@ -459,7 +461,7 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
         def home(key, title, fn):
             return self.add(key, title, fn, "Home", "content")
 
-        home("device", "ROG Strix G531GD", lambda: self.go("Devices"))
+        home("device", self.laptop.label, lambda: self.go("Devices"))
         home("view", "View all", lambda: self.go("Devices"))
         home("add", "Tambah perangkat", None)
         home(

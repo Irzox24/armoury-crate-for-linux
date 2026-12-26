@@ -166,6 +166,9 @@ class EditionTests(TestCase):
         self.assertIn(self.w.rogfont, ("Selawik", "ROG Fonts"))
         for control in (self.w.quick_profile, self.w.creator.save_btn, self.w.creator.swatch):
             self.assertEqual(glyph_counts(control.font(), "Layer 4"), {"Selawik": 7})
+        title = "ROG Strix G15"
+        face = ui20.fitted_font(18, 350, title, laptop=True)
+        self.assertEqual(glyph_counts(face, title), {self.w.rogfont: len(title)})
         for name in ("ROG Strix", "G531GD", "ROG Strix G531GD"):
             face = ui20.fitted_font(18, 350, name)
             self.assertEqual(glyph_counts(face, name), {self.w.rogfont: len(name)})
@@ -186,6 +189,15 @@ class EditionTests(TestCase):
                 self.assertEqual(QFontInfo(face).family(), ui20.TEXT_FAMILY)
                 self.assertEqual(set(glyph_counts(face, label)), {"Selawik"})
                 self.assertLessEqual(QFontMetrics(face).horizontalAdvance(label), width)
+
+    def test_display_name_only_on_home(self):
+        w = self.w
+        home = next(b for b, key, page, _ in w.hits if key == "device" and page == "Home")
+        self.assertEqual(home.accessibleName(), w.laptop.label)
+        self.assertEqual(w.findChild(ui20.SyncPage).device.accessibleName(), "G531GD")
+        with patch.object(w.creator, "menu") as menu:
+            w.creator.device_menu()
+            self.assertEqual(menu.call_args.args[0][0][0], "ROG Strix G531GD")
 
     def test_assets_and_devices(self):
         self.assertTrue(all(not v.isNull() for v in self.w.images.values()))

@@ -21,6 +21,8 @@ Panel komunitas untuk **ROG Strix G531GD** di Linux. Pantau sensor, ganti profil
 | G531GD dengan konfigurasi berbeda | Jalankan pemeriksaan dahulu. Fungsi bergantung pada perangkat yang terdeteksi |
 | Model ROG lainnya | Belum teruji. Pemasang berhenti sebelum menulis berkas. Kontribusi dukungan model baru dipersilakan |
 
+Beranda membaca nama laptop dari BIOS. Untuk menyesuaikan nama di Beranda saja, tutup aplikasi dan tambahkan `G531GD=Nama laptop` di bagian `[displayName]` dalam `~/.config/ROG-G531GD/Control.ini`. Hapus baris itu untuk kembali ke nama otomatis.
+
 **Menu abu-abu** menandai fungsi yang belum dikembangkan atau belum tersedia. Contohnya Wallpaper Aura, perekam Makro, Pengaturan Tampilan dan Aura AI. Sensor tanpa bacaan menampilkan `--`. Bila ada menu pada laptop Anda yang belum muncul di sini, [kirim laporan model](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md).
 
 </details>
