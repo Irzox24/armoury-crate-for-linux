@@ -190,6 +190,27 @@ class EditionTests(TestCase):
                 self.assertEqual(set(glyph_counts(face, label)), {"Selawik"})
                 self.assertLessEqual(QFontMetrics(face).horizontalAdvance(label), width)
 
+    def test_reopening_closed_panel_resumes_sensor_samples_and_animation(self):
+        from instance20 import Actions
+
+        w = self.w
+        actions = Actions(w)
+        for action in ("show", "restore"):
+            self.assertTrue(w.close())
+            self.assertFalse(w.timer.isActive())
+            self.assertFalse(w.motion.timer.isActive())
+            with patch("telemetry.cpu_usage", side_effect=[(None, (0, 0)), (64, (100, 36))]):
+                actions.perform(action)
+                self.assertTrue(w.timer.isActive())
+                self.assertEqual(w.timer.interval(), 1000)
+                self.assertEqual(w.last_cpu, (0, 0))
+                w.timer.timeout.emit()
+                self.assertEqual(w.motion.values["cpu_load"].text, "64%")
+            with patch("telemetry.cpu_usage", return_value=(12, (200, 124))):
+                w.timer.timeout.emit()
+                self.assertTrue(w.motion.timer.isActive())
+                self.assertEqual(w.motion.moves["cpu_load"][1].text, "12%")
+
     def test_home_renders_detected_hardware_in_the_existing_text_rows(self):
         w = self.w
         w.cpu_name = "AMD Ryzen 9 7945HX with Radeon Graphics"

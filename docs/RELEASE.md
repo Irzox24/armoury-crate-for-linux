@@ -5,6 +5,7 @@
 ## Perubahan
 
 - Beranda mendeteksi nama laptop, CPU, GPU, dan kapasitas VRAM. Kode model di Perangkat dan Aura tetap G531GD.
+- Pembacaan sensor aktif kembali saat jendela yang sudah ditutup dibuka dari baki sistem atau peluncur.
 - Angka dan batang bergerak bersama saat nilai sensor berubah. Indikator mode bergeser saat profil aktif berubah. Animasi berhenti saat Beranda tidak terlihat.
 - Pembacaan sensor tetap sekali per detik. Jika GPU tidur, panel mempertahankan identitas terakhir tanpa membangunkannya. Data yang belum tersedia ditandai dengan tanda hubung.
 - Contoh Beranda di README memakai nama lokal ROG Strix G15 dan font ROG. Paket publik memakai Selawik.

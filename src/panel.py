@@ -433,6 +433,14 @@ class Panel(QWidget):
         self.gpu_voltage = telemetry.gpu_voltage(self.gpu_device, self.gpu_rail)
         self.gpu_values(sample.load, sample.temperature, memory=sample.memory)
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        # The tray may still own this window after closeEvent stopped the sampler.
+        if not self.timer.isActive() and not self.isMinimized():
+            self.last_cpu = None
+            self.timer.start()
+            self.tick()
+
     def closeEvent(self, event):
         self.timer.stop()
         if self.gpu.state() != QProcess.ProcessState.NotRunning:
