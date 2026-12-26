@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (
 import scroll20
 import telemetry
 from artwork import blit, draw
-from panel import unit
+from home20 import MODES
 
 ART = Path(__file__).resolve().parent / "assets/windows"
 # Original Selawik 1.01 faces, including digits. Reserve ROG for the laptop name.
@@ -39,7 +39,7 @@ LAPTOP_NAMES = {"ROG Strix", "G531GD", "ROG Strix G531GD"}
 GOLD = "#e7c561"
 INK = "#f2f2f2"
 MUTED = "#bfbfbf"
-VERSION = "20.16.0-beta.1"
+VERSION = "20.16.0-beta.2"
 NOT_READY = "Fitur belum dikembangkan. Ketersediaan menu berbeda pada setiap model ROG."
 INACTIVE_MENU = frozenset(
     {"Wallpaper", "Macro", "Display Settings", "Content Platform", "Offers", "Account", "Feature Set"}
@@ -388,13 +388,28 @@ def device_card(p, d, fg, dim):
     p.restore()
 
 
+def paint_home(w, p, labels, region):
+    """Keep a single, native-resolution layer for the artwork and fixed captions."""
+    ratio = w.devicePixelRatioF()
+    key = (w.frame, ratio, w.theme, w.laptop.name, w.cpu_name, w.gpu_name, w.vram_mib, w.session.available)
+    if w.home_cache is None or w.home_cache[0] != key:
+        layer = QPixmap(w.size() * ratio)
+        layer.setDevicePixelRatio(ratio)
+        bg = QPainter(layer)
+        bg.setRenderHints(p.renderHints())
+        chrome(w, bg, labels)
+        bg.end()
+        w.home_cache = key, layer
+    p.drawPixmap(0, 0, w.home_cache[1])
+    home_values(w, p, region)
+
+
 def home(w, p):
     fg, dim = w.ink, w.muted
     d = w.frame.home
     src = d.source
     base_x, second_x, col = d.x, d.second, d.col
     k = d.scale
-    fs = max(11 if d.stacked and d.sy >= 0.45 else 10, round(17 * k))
 
     def image(box, x, y, scale):
         p.save()
@@ -433,15 +448,33 @@ def home(w, p):
         )
     device_card(p, d, fg, dim)
     heading(155, "Penggunaan Sistem")
-    cpu, ct, cf, _ = w.tiles["CPU"]
-    gpu, gt, gf, _ = w.tiles["GPU"]
-    ram, rt, rf, _ = w.tiles["RAM"]
-    speed, maximum, memfreq = w.clocks
 
     def title(x, y, label):
         tx(p, x, d.y(y), col - 85 * k, label, max(17, round(38 * k)), fg)
         end = d.base + (d.step if x == d.second else 0) + d.original_col
         image((end - 81, y - 15, 81, 30), x + col - 81 * k, d.y(y) - 15 * k, k)
+
+    title(base_x, 214, "CPU")
+    title(second_x, 214, "GPU")
+    title(base_x, 532, "Kipas")
+    title(second_x, 532, "Memori")
+    heading(816, "Mode Pengoperasian")
+    p.setOpacity(1 if w.session.available else 0.43)
+    bw, bh = d.button_width, d.button_height
+    bx, by = d.end - bw, d.y(816) - bh / 2
+    fill(p, bx, by, bw, bh, button_gradient(by, bh))
+    outline(p, bx, by, bw, bh, "#bbb")
+    tx(p, bx + 4, d.y(816), bw - 8, "Edit Mode Manual", max(9, round(15 * k)), INK, "m")
+    p.setOpacity(1)
+
+
+def home_values(w, p, region):
+    d = w.frame.home
+    fg, dim = w.ink, w.muted
+    base_x, second_x, col = d.x, d.second, d.col
+    k = d.scale
+    fs = max(11 if d.stacked and d.sy >= 0.45 else 10, round(17 * k))
+    values = w.motion.values
 
     def pair(x, y, label, value):
         face = fitted_font(fs, round(col - 8), label + value)
@@ -462,11 +495,12 @@ def home(w, p):
             "r",
         )
 
-    def meter(x, y, label, value, ratio):
-        pair(x, y, label, value)
+    def meter(x, y, label, key):
+        sample = values[key]
+        pair(x, y, label, sample.text)
         by = round(d.y(y + 20))
         line(p, x, by, x + col, by, "#666")
-        width = col * max(0, min(ratio, 1))
+        width = col * max(0, min(sample.ratio, 1))
         if width > 0:
             g = QLinearGradient(x, by, x + width, by)
             g.setColorAt(0, QColor("#fff5d6"))
@@ -483,80 +517,36 @@ def home(w, p):
                 )
             )
 
-    def info(x, y, rows):
-        for i, (label, value) in enumerate(rows):
-            pair(x, y + i * 27, label, value)
-
-    def fraction(v):
-        s = v.text().strip("%")
-        return int(s) / 100 if s.isdigit() else 0
-
-    for x, label, usage, mhz, cap in [
-        (base_x, "CPU", cpu, w.cpu_mhz, w.cpu_max_mhz),
-        (second_x, "GPU", gpu, speed, maximum),
-    ]:
-        title(x, 214, label)
-        meter(x, 261, "Frekuensi", unit(mhz, " MHz"), (mhz or 0) / (cap or 1))
-        meter(x, 321, "Penggunaan", usage.text(), fraction(usage))
-    info(
-        base_x,
-        372,
-        [("Frekuensi Memori", w.ram_rate), ("Temperatur", ct.text()), ("Tegangan", w.cpu_voltage)],
-    )
-    info(
-        second_x,
-        372,
-        [
-            ("Frekuensi Memori", unit(memfreq, " MHz")),
-            ("Temperatur", gt.text()),
-            ("Tegangan", w.gpu_voltage),
-            ("TGP", w.gpu_power),
-        ],
-    )
-    title(base_x, 532, "Kipas")
-    for i, widget in enumerate((cf, gf)):
-        rpm = widget.text().split("   ")[-1]
-        meter(
-            base_x,
-            579 + 60 * i,
-            ["Kipas CPU", "Kipas GPU"][i],
-            rpm,
-            int(rpm.split()[0]) / 8000 if rpm[:1].isdigit() else 0,
-        )
-    title(second_x, 532, "Memori")
-    disk = w.disk_usage
-    meter(
-        second_x,
-        579,
-        "Penyimpanan",
-        f"{disk.used / 2**30:.1f} / {disk.total / 2**30:.1f} GiB" if disk else "--",
-        disk.used / disk.total if disk and disk.total else 0,
-    )
-    meter(
-        second_x,
-        639,
-        "RAM",
-        rf.text().split(" GiB")[0] + " / " + rt.text() if rt.text() != "--" else "--",
-        fraction(ram),
-    )
-    for x in (base_x, second_x):
-        info(x, 690, [("--", "--"), ("--", "--")])
-    heading(816, "Mode Pengoperasian")
-    p.setOpacity(1 if w.session.available else 0.43)
-    bw, bh = d.button_width, d.button_height
-    bx, by = d.end - bw, d.y(816) - bh / 2
-    fill(p, bx, by, bw, bh, button_gradient(by, bh))
-    outline(p, bx, by, bw, bh, "#bbb")
-    tx(p, bx + 4, d.y(816), bw - 8, "Edit Mode Manual", max(9, round(15 * k)), INK, "m")
-    p.setOpacity(1)
+    for x, key in [(base_x, "cpu"), (second_x, "gpu")]:
+        if not region.intersects(d.targets[key]):
+            continue
+        meter(x, 261, "Frekuensi", key + "_clock")
+        meter(x, 321, "Penggunaan", key + "_load")
+        pair(x, 372, "Frekuensi Memori", values[key + "_ram"].text)
+        pair(x, 399, "Temperatur", values[key + "_temp"].text)
+        pair(x, 426, "Tegangan", values[key + "_voltage"].text)
+        if key == "gpu":
+            pair(x, 453, "TGP", values["gpu_power"].text)
+    if region.intersects(d.targets["fans"]):
+        meter(base_x, 579, "Kipas CPU", "fan_cpu")
+        meter(base_x, 639, "Kipas GPU", "fan_gpu")
+    if region.intersects(d.targets["memory"]):
+        meter(second_x, 579, "Penyimpanan", "storage")
+        meter(second_x, 639, "RAM", "ram")
+    if region.intersects(QRectF(base_x - 2, d.y(690) - fs, d.end - base_x + 4,
+                               d.y(717) - d.y(690) + 2 * fs).toAlignedRect()):
+        for x in (base_x, second_x):
+            pair(x, 690, "--", "--")
+            pair(x, 717, "--", "--")
+    if not region.intersects(d.targets[0].united(d.targets[4])):
+        return
     line(p, base_x, d.y(969), d.end, d.y(969), "#666")
-    for i, (label, key) in enumerate(
-        [("Linux", -1), ("Senyap", 2), ("Performa", 0), ("Turbo", 1), ("Manual", 3)]
-    ):
+    position = values["mode"].value
+    if position is not None:
+        gold(p, base_x + position * d.mode_width, d.y(911), d.mode_width, 59 * d.sy, w.accent)
+    for i, (label, key) in enumerate(MODES):
         x = base_x + i * d.mode_width
         active = key == w.active_mode()
-        if active:
-            gold(p, x, d.y(911), d.mode_width, 59 * d.sy, w.accent)
         if not w.modes[key].isEnabled():
             p.setOpacity(0.43)
         icon_size = max(19, round(41 * k))

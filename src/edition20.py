@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+import home20
 import layout20
 import lighting20
 import login20
@@ -319,6 +320,8 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
         self.art = self.images["06-laptop-homepage"]
         self.gear = self.images["01-general-settings"]
         self.page = "Home"
+        self.home_cache = None
+        self.motion = home20.Motion(self)
         self.folded = True
 
         self.mode_icons = [
@@ -638,6 +641,8 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
         self.hide_unavailable()
         self.notice.stop()
         self.system_timer.stop()
+        self.motion.finish()
+        self.home_cache = None
         self.page = page
         self.setWindowTitle(f"Armoury Crate  •  G531GD Linux {ui20.VERSION}")
         self.setFocus()
@@ -711,12 +716,19 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
             self.profiles[key].setEnabled(enabled)
             self.modes[key].setEnabled(enabled)
         if self.page == "Home" and not self.isMinimized():
+            self.motion.sample()
             self.update()
 
     def gpu_values(self, *args, **kwargs):
         super().gpu_values(*args, **kwargs)
         if self.page == "Home":
+            self.motion.sample()
             self.update()
+
+    def hideEvent(self, event):
+        self.motion.finish()
+        self.home_cache = None
+        super().hideEvent(event)
 
     def track_replacement(self):
         if self.engine.key not in (None, "creator"):
@@ -874,7 +886,10 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        ui20.chrome(self, p, ID)
+        if self.page == "Home":
+            ui20.paint_home(self, p, ID, event.region())
+        else:
+            ui20.chrome(self, p, ID)
         if self.page not in ("Home", "Devices", "Aura Sync") and (
             self.page not in self.special or self.pages.currentIndex() == 2
         ):

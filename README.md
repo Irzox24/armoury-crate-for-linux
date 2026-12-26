@@ -4,7 +4,7 @@
 
 Panel komunitas untuk laptop ROG di Linux, independen dari ASUS. Pantau sensor, ganti profil daya, dan atur lampu keyboard serta enam zona light bar.
 
-[Unduh beta](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) · [Instalasi](#instalasi-di-g531gd) · [Panduan](docs/GUIDE.md) · [Kontribusi](CONTRIBUTING.md)
+[Unduh v20.16.0-beta.2](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.2) · [Instalasi](#instalasi-di-g531gd) · [Panduan](docs/GUIDE.md) · [Kontribusi](CONTRIBUTING.md)
 
 **Beta ini hanya mendukung G531GD.** Model lain belum diuji. Tampilan, menu, dan dukungan sensor bisa berbeda antarvarian Strix, Zephyrus, dan Strix SCAR. [Usulkan model lain](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md).
 
@@ -32,7 +32,7 @@ Beranda membaca nama laptop dari BIOS. Untuk menyesuaikan nama di Beranda saja, 
 <details>
 <summary>Yang bisa dicoba</summary>
 
-- **Beranda** mendeteksi nama CPU, nama GPU, dan kapasitas VRAM dari Linux. Panel juga memantau frekuensi, beban, suhu, RAM, penyimpanan, dan kecepatan kipas.
+- **Beranda** mendeteksi nama CPU, nama GPU, dan kapasitas VRAM dari Linux. Angka dan batang bergerak halus saat sensor diperbarui. Panel juga memantau frekuensi, beban, suhu, RAM, penyimpanan, dan kecepatan kipas.
 - **Mode operasi** menyediakan Linux, Senyap, Performa dan Turbo. Turbo memerlukan adaptor. Pada perangkat uji, Manual mengatur kedua kipas bersama ke otomatis atau penuh. Kurva kipas CPU dan GPU terpisah belum tersedia.
 - **Aura Sync dan Aura Creator** mengatur satu zona keyboard dan enam segmen light bar. Pilih efek untuk menerapkannya langsung. Pilih **Gelap (Mati)** untuk memadamkan lampu.
 - **Profil dan baki sistem** mendukung profil skenario, pintasan KDE dan pemulihan profil Creator terakhir saat login. Pencahayaan sebelum login bergantung pada firmware.
@@ -62,10 +62,10 @@ Gunakan terminal dari sesi KDE pengguna biasa. Siapkan Python sistem, PyQt6 deng
 
    Untuk Musik dan Imersi, pasang `pulseaudio-utils` dengan keluaran PulseAudio atau PipeWire-Pulse. Warna Adaptif memerlukan GStreamer, PipeWire, dan portal berbagi layar KDE. Manual memerlukan `pkexec`, intel_pstate dan dukungan kipas ASUS. Telemetri NVIDIA memakai `nvidia-smi`.
 
-3. Untuk versi beta yang dirilis, ekstrak arsip rilis dan buka folder yang berisi `install.sh`. Untuk versi pengembangan dengan deteksi CPU, GPU, dan VRAM di Beranda, gunakan cabang `main`.
+3. Ekstrak arsip beta dan buka folder yang berisi `install.sh`. Untuk mengambil versi yang sama dari GitHub, gunakan tag berikut.
 
    ```sh
-   git clone --branch main https://github.com/Irzox24/armoury-crate-for-linux.git
+   git clone --branch v20.16.0-beta.2 https://github.com/Irzox24/armoury-crate-for-linux.git
    cd armoury-crate-for-linux
    ```
 

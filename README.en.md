@@ -4,7 +4,7 @@
 
 An independent, Indonesian-language Linux panel for ASUS ROG laptops. Monitor sensors, switch power profiles, and control keyboard lighting and six light bar zones.
 
-[Download beta](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) · [Installation](#install-on-a-g531gd) · [Contribute](docs/CONTRIBUTING.en.md) · [Issues](https://github.com/Irzox24/armoury-crate-for-linux/issues)
+[Download v20.16.0-beta.2](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.2) · [Installation](#install-on-a-g531gd) · [Contribute](docs/CONTRIBUTING.en.md) · [Issues](https://github.com/Irzox24/armoury-crate-for-linux/issues)
 
 **G531GD only (beta).** Other models are untested. Layouts, menus, and sensor support vary across Strix, Zephyrus, and Strix SCAR models. [Request model support](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=model-support.md).
 
@@ -34,7 +34,7 @@ Grayed-out controls indicate unavailable or unfinished features. Examples includ
 
 The Indonesian labels below match the controls in the app.
 
-- **Beranda (Home)** detects CPU and GPU names and total VRAM from Linux. It also shows frequencies, load, temperatures, memory, storage, and fan speeds where available.
+- **Beranda (Home)** detects CPU and GPU names and total VRAM from Linux. Values and bars animate together as readings change. The panel also shows frequencies, load, temperatures, memory, storage, and fan speeds where available.
 - **Mode Pengoperasian (Operating Mode)** offers Linux, Senyap (Silent), Performa (Performance), and Turbo. Turbo requires AC power. On the tested laptop, Manual switches both fans together between automatic and full speed. Separate CPU and GPU fan curves are unavailable.
 - **Pencahayaan & Aura Sync (Lighting & Aura Sync)** controls one keyboard zone and six light bar segments. Select an effect to apply it immediately or choose **Gelap (Mati)** to turn the lights off.
 - **Aura Creator** lets you select lighting zones, arrange effects on a timeline, and save profiles. Click **Smpn & terapkan** to save and apply. Press **Alt+Left** to return to Aura Effects.
@@ -63,10 +63,10 @@ Open a terminal in your regular KDE session. The beta requires system Python, Py
    sudo apt install python3 python3-pyqt6 python3-dbus python3-gi libqt6svg6 desktop-file-utils
    ```
 
-3. For the published beta, extract the [release archive](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) and open the folder containing `install.sh`. For the development version with automatic CPU, GPU, and VRAM detection on Home, clone `main`.
+3. Extract the [beta archive](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.2) and open the folder containing `install.sh`. To get the same version from GitHub, clone the release tag.
 
    ```sh
-   git clone --branch main https://github.com/Irzox24/armoury-crate-for-linux.git
+   git clone --branch v20.16.0-beta.2 https://github.com/Irzox24/armoury-crate-for-linux.git
    cd armoury-crate-for-linux
    ```
 

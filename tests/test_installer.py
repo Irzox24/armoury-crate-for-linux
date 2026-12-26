@@ -15,6 +15,18 @@ class Installation(unittest.TestCase):
                 installer.check_board(vendor, board)
         installer.check_board("ASUSTeK COMPUTER INC.", "G531GD")
 
+    def test_release_version_matches_app_and_download_instructions(self):
+        import ui20
+
+        tag = "v" + ui20.VERSION
+        for filename in ("README.md", "README.en.md"):
+            doc = (installer.ROOT / filename).read_text()
+            self.assertIn("releases/tag/" + tag, doc)
+            self.assertIn("git clone --branch " + tag, doc)
+        notes = (installer.ROOT / "docs/RELEASE.md").read_text()
+        self.assertIn("Armoury Crate for Linux " + tag, notes)
+        self.assertIn(f"armoury-crate-for-linux-{ui20.VERSION}.tar.gz", notes)
+
     def test_portable_install_and_remove(self):
         with tempfile.TemporaryDirectory(prefix="ROG test ") as folder:
             home = Path(folder)
@@ -27,7 +39,7 @@ class Installation(unittest.TestCase):
                 if shutil.which("desktop-file-validate"):
                     subprocess.run(["desktop-file-validate", str(file)], check=True)
             app = home / installer.APP
-            for item in ("edition20.py", "assets/windows/studio.png", "rog-native", "LICENSE", "NOTICE.md"):
+            for item in ("edition20.py", "home20.py", "assets/windows/studio.png", "rog-native", "LICENSE", "NOTICE.md"):
                 self.assertTrue((app / item).is_file(), item)
             self.assertIn("### Aura Creator", (app / "GUIDE.md").read_text())
             self.assertFalse((home / ".local/share/applications/rog-control-center.desktop").exists())
