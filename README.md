@@ -2,18 +2,20 @@
 
 **Bahasa Indonesia** · [English](README.en.md)
 
-Panel komunitas untuk **ROG Strix G531GD** di Linux. Pantau sensor, ganti profil daya, dan atur lampu keyboard serta enam zona light bar. Proyek ini independen dari ASUS dan masih dalam tahap beta.
+Panel komunitas untuk laptop ROG di Linux, independen dari ASUS. Pantau sensor, ganti profil daya, dan atur lampu keyboard serta enam zona light bar.
 
 [Unduh beta](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) · [Instalasi](#instalasi-di-g531gd) · [Panduan](docs/GUIDE.md) · [Kontribusi](CONTRIBUTING.md)
 
-![Beranda G531GD dengan sensor dan pilihan mode](docs/beranda.png)
+**Beta ini hanya mendukung G531GD.** Model lain belum diuji. Tampilan, menu, dan dukungan sensor bisa berbeda antarvarian Strix, Zephyrus, dan Strix SCAR. [Usulkan model lain](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md).
 
-**Menu berbeda pada setiap model ROG.** Beta ini khusus G531GD. Fitur yang belum tersedia ditandai abu-abu. [Usulkan model lain](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=dukungan-model.md).
+![Beranda ROG Strix G15 (G531GD) dengan sensor dan pilihan mode](docs/beranda.png)
+
+*Contoh Beranda di G531GD. Nama “ROG Strix G15” dan font ROG diatur secara lokal. Paket publik memakai Selawik.* [Lihat ukuran penuh](docs/beranda.png)
 
 <details>
 <summary>Apakah laptop saya didukung?</summary>
 
-> **Menu bisa berbeda di setiap laptop ROG.** Daftar menu dan pemetaan perangkat pada versi ini mengikuti G531GD. Dua laptop yang sama-sama memakai Armoury Crate di Windows bisa memiliki pengontrol lampu, sensor, profil daya, dan pengaturan kipas yang berbeda. BIOS, kernel, serta versi asusd juga memengaruhi fitur yang tersedia di Linux.
+Kontrol lampu, kipas, dan profil daya bergantung pada perangkat keras, BIOS, kernel Linux, serta versi `asusd`.
 
 | Perangkat | Status rilis ini |
 | --- | --- |

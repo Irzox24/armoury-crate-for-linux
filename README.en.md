@@ -2,18 +2,20 @@
 
 [Bahasa Indonesia](README.md) · **English**
 
-A community control panel for the **ROG Strix G531GD** on Linux. Monitor sensors, switch power profiles, and control the keyboard and six light bar zones. This independent beta has an Indonesian interface and is unaffiliated with ASUS.
+An independent, Indonesian-language Linux panel for ASUS ROG laptops. Monitor sensors, switch power profiles, and control keyboard lighting and six light bar zones.
 
 [Download beta](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) · [Installation](#install-on-a-g531gd) · [Contribute](docs/CONTRIBUTING.en.md) · [Issues](https://github.com/Irzox24/armoury-crate-for-linux/issues)
 
-![G531GD dashboard showing system sensors and power profiles](docs/beranda.png)
+**G531GD only (beta).** Other models are untested. Layouts, menus, and sensor support vary across Strix, Zephyrus, and Strix SCAR models. [Request model support](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=model-support.md).
 
-**Available menus vary by ROG model.** This beta targets the G531GD. Unavailable controls are grayed out. [Request support for another model](https://github.com/Irzox24/armoury-crate-for-linux/issues/new?template=model-support.md).
+![ROG Strix G15 (G531GD) Home screen showing sensors and power profiles](docs/beranda.png)
+
+*G531GD Home screen with a custom “ROG Strix G15” name and locally installed ROG font. The public package uses Selawik.* [View full size](docs/beranda.png)
 
 <details>
 <summary>Hardware support</summary>
 
-This beta uses the G531GD hardware layout. Two laptops with similar Armoury Crate menus can have different lighting controllers, fan controls, sensors, and power profiles. The BIOS, Linux kernel, and `asusd` version also affect which features work.
+Lighting controls, fan controls, and power profiles depend on the hardware, BIOS, Linux kernel, and `asusd` version.
 
 | Hardware | Current support |
 | --- | --- |
