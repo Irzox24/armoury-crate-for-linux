@@ -32,7 +32,7 @@ Grayed-out controls indicate unavailable or unfinished features. Examples includ
 
 The Indonesian labels below match the controls in the app.
 
-- **Beranda (Home)** shows CPU and GPU frequencies, load, temperatures, memory, storage, and fan speeds where sensors are available.
+- **Beranda (Home)** detects CPU and GPU names and total VRAM from Linux. It also shows frequencies, load, temperatures, memory, storage, and fan speeds where available.
 - **Mode Pengoperasian (Operating Mode)** offers Linux, Senyap (Silent), Performa (Performance), and Turbo. Turbo requires AC power. On the tested laptop, Manual switches both fans together between automatic and full speed. Separate CPU and GPU fan curves are unavailable.
 - **Pencahayaan & Aura Sync (Lighting & Aura Sync)** controls one keyboard zone and six light bar segments. Select an effect to apply it immediately or choose **Gelap (Mati)** to turn the lights off.
 - **Aura Creator** lets you select lighting zones, arrange effects on a timeline, and save profiles. Click **Smpn & terapkan** to save and apply. Press **Alt+Left** to return to Aura Effects.
@@ -61,10 +61,10 @@ Open a terminal in your regular KDE session. The beta requires system Python, Py
    sudo apt install python3 python3-pyqt6 python3-dbus python3-gi libqt6svg6 desktop-file-utils
    ```
 
-3. Extract the [release archive](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) and open the folder containing `install.sh`. Alternatively, clone the release tag.
+3. For the published beta, extract the [release archive](https://github.com/Irzox24/armoury-crate-for-linux/releases/tag/v20.16.0-beta.1) and open the folder containing `install.sh`. For the development version with automatic CPU, GPU, and VRAM detection on Home, clone `main`.
 
    ```sh
-   git clone --branch v20.16.0-beta.1 https://github.com/Irzox24/armoury-crate-for-linux.git
+   git clone --branch main https://github.com/Irzox24/armoury-crate-for-linux.git
    cd armoury-crate-for-linux
    ```
 

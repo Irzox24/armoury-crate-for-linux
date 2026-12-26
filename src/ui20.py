@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 )
 
 import scroll20
+import telemetry
 from artwork import blit, draw
 from panel import unit
 
@@ -416,8 +417,8 @@ def home(w, p):
     width = min(470 * max(0.6, s), w.frame.space * 0.415)
     for offset, caption, px in [
         (372, w.laptop.name, max(13, round(28 * s))),
-        (403, "Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz", max(9, round(15 * s))),
-        (430, "NVIDIA GeForce GTX 1050 GDDR5 @ 4GB 128 bits", max(9, round(15 * s))),
+        (403, w.cpu_name, max(9, round(15 * s))),
+        (430, telemetry.gpu_caption(w.gpu_name, w.vram_mib), max(9, round(15 * s))),
     ]:
         tx(
             p,

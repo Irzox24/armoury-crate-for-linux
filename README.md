@@ -30,7 +30,7 @@ Beranda membaca nama laptop dari BIOS. Untuk menyesuaikan nama di Beranda saja, 
 <details>
 <summary>Yang bisa dicoba</summary>
 
-- **Beranda** memantau frekuensi, beban, suhu, RAM, penyimpanan dan RPM kipas sesuai sensor yang terbaca.
+- **Beranda** mendeteksi nama CPU, nama GPU, dan kapasitas VRAM dari Linux. Panel juga memantau frekuensi, beban, suhu, RAM, penyimpanan, dan kecepatan kipas.
 - **Mode operasi** menyediakan Linux, Senyap, Performa dan Turbo. Turbo memerlukan adaptor. Pada perangkat uji, Manual mengatur kedua kipas bersama ke otomatis atau penuh. Kurva kipas CPU dan GPU terpisah belum tersedia.
 - **Aura Sync dan Aura Creator** mengatur satu zona keyboard dan enam segmen light bar. Pilih efek untuk menerapkannya langsung. Pilih **Gelap (Mati)** untuk memadamkan lampu.
 - **Profil dan baki sistem** mendukung profil skenario, pintasan KDE dan pemulihan profil Creator terakhir saat login. Pencahayaan sebelum login bergantung pada firmware.
@@ -60,10 +60,10 @@ Gunakan terminal dari sesi KDE pengguna biasa. Siapkan Python sistem, PyQt6 deng
 
    Untuk Musik dan Imersi, pasang `pulseaudio-utils` dengan keluaran PulseAudio atau PipeWire-Pulse. Warna Adaptif memerlukan GStreamer, PipeWire, dan portal berbagi layar KDE. Manual memerlukan `pkexec`, intel_pstate dan dukungan kipas ASUS. Telemetri NVIDIA memakai `nvidia-smi`.
 
-3. Ekstrak arsip rilis dan buka terminal di folder yang berisi `install.sh`. Anda juga bisa menggunakan Git.
+3. Untuk versi beta yang dirilis, ekstrak arsip rilis dan buka folder yang berisi `install.sh`. Untuk versi pengembangan dengan deteksi CPU, GPU, dan VRAM di Beranda, gunakan cabang `main`.
 
    ```sh
-   git clone --branch v20.16.0-beta.1 https://github.com/Irzox24/armoury-crate-for-linux.git
+   git clone --branch main https://github.com/Irzox24/armoury-crate-for-linux.git
    cd armoury-crate-for-linux
    ```
 

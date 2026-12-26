@@ -1,12 +1,15 @@
 """Read-only Linux telemetry for the G531GD dashboard."""
 
+import csv
 import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
+NVIDIA = "0x10de"
 GPU_FIELDS = (
-    "utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,clocks.max.gr,clocks.mem,power.draw"
+    "utilization.gpu,temperature.gpu,memory.used,memory.total,"
+    "clocks.gr,clocks.max.gr,clocks.mem,power.draw,name"
 )
 
 
@@ -60,6 +63,15 @@ def laptop_identity(dmi=Path("/sys/class/dmi/id"), prefs=None):
     if prefs is not None and re.fullmatch(r"[A-Za-z0-9.-]+", board):
         name = clean(prefs.value(f"displayName/{board.upper()}", "")) or name
     return Laptop(name or model or "Laptop", model)
+
+
+def cpu_model(cpuinfo=Path("/proc/cpuinfo")):
+    """Read the processor brand string once, preserving the reported base frequency."""
+    for line in _read(cpuinfo).splitlines():
+        key, _, value = line.partition(":")
+        if key.strip().lower() in {"model name", "cpu model"} and value.strip():
+            return " ".join(value.split())
+    return "CPU --"
 
 
 def cpu_usage(stat, previous):
@@ -154,11 +166,55 @@ def voltage(channel):
     return "--"
 
 
-def nvidia_device(pci=Path("/sys/bus/pci/devices")):
-    for device in sorted(pci.glob("*")):
-        if _read(device / "vendor") == "0x10de" and _read(device / "class").startswith("0x03"):
-            return device
+def display_device(pci=Path("/sys/bus/pci/devices")):
+    """Use the monitor's NVIDIA adapter, falling back to a 3D controller or other display."""
+    candidates = []
+    for device in pci.glob("*"):
+        kind = _read(device / "class")
+        if not kind.startswith("0x03"):
+            continue
+        if _read(device / "vendor") == NVIDIA:
+            priority = 0
+        elif kind.startswith("0x0302") or (device / "mem_info_vram_total").exists():
+            priority = 1
+        else:
+            priority = 2
+        candidates.append((priority, device))
+    return min(candidates)[1] if candidates else None
+
+
+def pci_gpu_name(device, udev=Path("/run/udev/data")):
+    """Use the cached PCI description even when the graphics driver is asleep."""
+    if device is None:
+        return ""
+    data = _read(udev / ("+pci:" + device.name))
+    match = re.search(r"^E:ID_MODEL_FROM_DATABASE=(.+)$", data, re.MULTILINE)
+    if not match:
+        return ""
+    model = match.group(1).strip()
+    # Prefer the bracketed model over the chip's internal code.
+    marketing = re.search(r"\[([^\]]+)\]$", model)
+    if marketing:
+        model = marketing.group(1)
+    vendor = {NVIDIA: "NVIDIA", "0x1002": "AMD", "0x8086": "Intel"}.get(_read(device / "vendor"))
+    if vendor and not model.lower().startswith(vendor.lower()):
+        return f"{vendor} {model}"
+    return model
+
+
+def drm_vram_mib(device):
+    """Read the driver's total VRAM, never the visible aperture or shared system RAM."""
+    size = _read(device / "mem_info_vram_total")
+    if size.isdecimal() and int(size) >= 2**20:
+        return int(size) // 2**20
     return None
+
+
+def gpu_caption(name, total_mib):
+    capacity = "--"
+    if total_mib:
+        capacity = f"{total_mib // 1024} GiB" if total_mib % 1024 == 0 else f"{total_mib} MiB"
+    return f"{name or 'GPU --'} · VRAM {capacity}"
 
 
 def gpu_unavailable(device):
@@ -180,12 +236,20 @@ class GpuSample:
     memory: str
     clocks: tuple[int | None, int | None, int | None]
     power: str
+    name: str
+    total_mib: int | None
 
 
 def parse_gpu(output):
     """A single unavailable NVIDIA field must not blank the other live readings."""
-    fields = output.strip().split(",")
-    if len(fields) != 8 or "\n" in output.strip():
+    lines = output.strip().splitlines()
+    if len(lines) != 1:
+        return None
+    try:
+        fields = next(csv.reader(lines, skipinitialspace=True, strict=True))
+    except csv.Error:
+        return None
+    if len(fields) != 9:
         return None
 
     def integer(field):
@@ -200,4 +264,7 @@ def parse_gpu(output):
     except ValueError:
         watts = None
     power = f"{watts:.1f} W" if watts is not None and math.isfinite(watts) and watts >= 0 else "--"
-    return GpuSample(load, temp, vram, (core, maximum, memory), power)
+    name = " ".join(fields[8].split())
+    if name.strip("[]").lower() in {"n/a", "not supported", "unknown"}:
+        name = ""
+    return GpuSample(load, temp, vram, (core, maximum, memory), power, name, total or None)

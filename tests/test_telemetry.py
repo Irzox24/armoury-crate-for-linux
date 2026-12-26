@@ -55,6 +55,14 @@ class TelemetryTest(TestCase):
         self.sensor("board_name", "ABC123")
         self.assertEqual(telemetry.laptop_identity(self.root).label, "ABC123")
 
+    def test_cpu_brand_string_comes_from_the_first_named_processor(self):
+        info = self.sensor("cpuinfo", "processor : 0\nmodel : 142\n")
+        self.assertEqual(telemetry.cpu_model(info), "CPU --")
+        info.write_text("model name\t:   AMD Ryzen  7  6800H\nmodel name : Other\n")
+        self.assertEqual(telemetry.cpu_model(info), "AMD Ryzen 7 6800H")
+        info.unlink()
+        self.assertEqual(telemetry.cpu_model(info), "CPU --")
+
     def test_cpu_load_uses_counter_deltas_excluding_iowait(self):
         load, sample = telemetry.cpu_usage("cpu 10 0 0 80 10 0 0 0", None)
         self.assertIsNone(load)
@@ -125,27 +133,62 @@ class TelemetryTest(TestCase):
             self.assertEqual((w.fan_cpu_peak, w.fan_gpu_peak), ("6500 RPM", "7000 RPM"))
             w.tile.assert_called_with("CPU", None, "—", "Kipas CPU   5000 RPM")
 
+    def test_no_display_adapter_or_driver_does_not_invent_specs(self):
+        self.assertIsNone(telemetry.display_device(self.root))
+        self.assertEqual(telemetry.pci_gpu_name(None), "")
+        self.assertEqual(telemetry.gpu_caption("", None), "GPU -- · VRAM --")
+        self.assertEqual(telemetry.gpu_caption("Intel Arc", 8128), "Intel Arc · VRAM 8128 MiB")
+
+    def test_amd_uses_only_reported_vram_when_active_and_never_starts_nvidia_smi(self):
+        self.sensor("0000:00:02.0/class", "0x030000")
+        self.sensor("0000:00:02.0/vendor", "0x8086")
+        self.sensor("0000:03:00.0/class", "0x030200")
+        self.sensor("0000:03:00.0/vendor", "0x1002")
+        self.sensor("0000:03:00.0/mem_info_vis_vram_total", 256 * 2**20)
+        self.sensor("0000:03:00.0/mem_info_gtt_total", 16 * 2**30)
+        runtime = self.sensor("0000:03:00.0/power/runtime_status", "suspended")
+        self.sensor("udev/+pci:0000:03:00.0", "E:ID_MODEL_FROM_DATABASE=Navi 23 [Radeon RX 6600M]")
+        gpu = telemetry.display_device(self.root)
+        self.assertEqual(telemetry.pci_gpu_name(gpu, self.root / "udev"), "AMD Radeon RX 6600M")
+        self.assertIsNone(telemetry.drm_vram_mib(gpu))
+        self.sensor("0000:03:00.0/mem_info_vram_total", 8 * 2**30)
+        w = Mock(gpu_device=gpu, uses_nvidia=False, vram_mib=None)
+        w.gpu.state.return_value = panel.QProcess.ProcessState.NotRunning
+        panel.Panel.query_gpu(w)
+        self.assertIsNone(w.vram_mib)
+        runtime.write_text("active")
+        panel.Panel.query_gpu(w)
+        self.assertEqual(w.vram_mib, 8192)
+        w.gpu.start.assert_not_called()
+
     def test_partial_nvidia_readings(self):
-        sample = telemetry.parse_gpu("0, 51, [N/A], 4096, 151, 1911, 405, [N/A]\n")
-        self.assertEqual(sample, telemetry.GpuSample(0, 51, "—", (151, 1911, 405), "--"))
-        sample = telemetry.parse_gpu("[N/A], N/A, 450, 4096, 1500, N/A, 3504, 34.21")
+        sample = telemetry.parse_gpu("0, 51, [N/A], 4096, 151, 1911, 405, [N/A], NVIDIA Test\n")
+        self.assertEqual(sample, telemetry.GpuSample(0, 51, "—", (151, 1911, 405), "--", "NVIDIA Test", 4096))
+        sample = telemetry.parse_gpu("[N/A], N/A, 450, 4096, 1500, N/A, 3504, 34.21, [N/A]")
         self.assertEqual(
-            sample, telemetry.GpuSample(None, None, "450 / 4096 MiB", (1500, None, 3504), "34.2 W")
+            sample, telemetry.GpuSample(None, None, "450 / 4096 MiB", (1500, None, 3504), "34.2 W", "", 4096)
         )
+        row = '0, 55, 123, [N/A], 500, 2100, 400, [N/A], "GPU, mobile"'
+        sample = telemetry.parse_gpu(row)
+        self.assertEqual((sample.name, sample.total_mib), ("GPU, mobile", None))
+        self.assertIsNone(telemetry.parse_gpu(row + "\n" + row))
         self.assertIsNone(telemetry.parse_gpu("GPU not found"))
 
     def test_suspend_skips_query_and_discards_result_if_gpu_sleeps_mid_query(self):
         self.sensor("0000:00:00.1/vendor", "0x10de")
         self.sensor("0000:00:00.1/class", "0x040300")
+        self.sensor("0000:00:02.0/vendor", "0x8086")
+        self.sensor("0000:00:02.0/class", "0x030000")
         self.sensor("0000:02:00.0/vendor", "0x10de")
         self.sensor("0000:02:00.0/class", "0x030200")
         self.sensor("0000:02:00.0/hwmon/hwmon2/in0_label", "Vcore")
         self.sensor("0000:02:00.0/hwmon/hwmon2/in0_input", 812)
         state = self.sensor("0000:02:00.0/power_state", "D3cold")
         runtime = self.sensor("0000:02:00.0/power/runtime_status", "suspended")
-        gpu = telemetry.nvidia_device(self.root)
+        gpu = telemetry.display_device(self.root)
         self.assertEqual(gpu.name, "0000:02:00.0")
-        w = Mock(gpu_device=gpu, gpu_fan=4000, gpu_rail=None, details={"GPU": Mock()})
+        w = Mock(gpu_device=gpu, uses_nvidia=True, gpu_fan=4000, gpu_rail=None, details={"GPU": Mock()})
+        w.tile_names = {"GPU": Mock()}
         w.gpu_values = panel.Panel.gpu_values.__get__(w)
         w.gpu.state.return_value = panel.QProcess.ProcessState.NotRunning
         panel.Panel.query_gpu(w)
@@ -155,13 +198,21 @@ class TelemetryTest(TestCase):
         state.write_text("D0")
         panel.Panel.query_gpu(w)
         self.assertIn(gpu.name, w.gpu.start.call_args.args[1])
-        w.gpu.readAllStandardOutput.return_value = b"17,52,700,4096,810,1911,405,14.2"
+        self.assertIn("--query-gpu=" + telemetry.GPU_FIELDS, w.gpu.start.call_args.args[1])
+        w.gpu.readAllStandardOutput.return_value = b"17,52,700,6144,810,1911,405,14.2,NVIDIA RTX 3060"
         panel.Panel.gpu_done(w, 0, panel.QProcess.ExitStatus.NormalExit)
         self.assertEqual(w.gpu_power, "14.2 W")
         self.assertEqual(w.gpu_voltage, "0.812 V")
+        w.tile_names["GPU"].setText.assert_called_once_with("NVIDIA RTX 3060")
+        self.assertEqual((w.gpu_name, w.vram_mib), ("NVIDIA RTX 3060", 6144))
+        w.gpu.readAllStandardOutput.return_value = b"10,51,900,[N/A],810,1911,405,12.2,[N/A]"
+        panel.Panel.gpu_done(w, 0, panel.QProcess.ExitStatus.NormalExit)
+        self.assertEqual((w.gpu_name, w.vram_mib), ("NVIDIA RTX 3060", 6144))
         panel.Panel.query_gpu(w)
         runtime.write_text("suspending")
+        w.gpu.readAllStandardOutput.return_value = b"0,0,0,1024,0,0,0,0,Wrong GPU"
         panel.Panel.gpu_done(w, 0, panel.QProcess.ExitStatus.NormalExit)
+        self.assertEqual((w.gpu_name, w.vram_mib), ("NVIDIA RTX 3060", 6144))
         self.assertEqual(w.clocks, (None, None, None))
         self.assertEqual((w.gpu_power, w.gpu_voltage), ("--", "--"))
         w.tile.assert_called_with("GPU", None, "Nonaktif", "Kipas GPU   4000 RPM")

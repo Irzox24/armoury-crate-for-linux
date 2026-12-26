@@ -202,6 +202,11 @@ class Panel(QWidget):
         self.status.setWordWrap(True)
         self.status.setMinimumHeight(21)
         self.status.setMinimumWidth(50)
+        self.cpu_name = telemetry.cpu_model()
+        self.gpu_device = telemetry.display_device()
+        self.gpu_name = telemetry.pci_gpu_name(self.gpu_device)
+        self.vram_mib = None
+        self.uses_nvidia = self.gpu_device is not None and read(self.gpu_device / 'vendor') == telemetry.NVIDIA
         self.pages = QStackedWidget()
         self.pages.addWidget(self.dashboard())
         self.pages.addWidget(self.lighting())
@@ -228,7 +233,6 @@ class Panel(QWidget):
         self.fan_peaks = {}
         self.fan_cpu_peak = self.fan_gpu_peak = '--'
         self.clocks = (None, None, None)
-        self.gpu_device = telemetry.nvidia_device()
         self.gpu = QProcess(self)
         self.gpu.finished.connect(self.gpu_done)
         self.gpu.errorOccurred.connect(self.gpu_error)
@@ -289,14 +293,20 @@ class Panel(QWidget):
         self.tiles = {}
         self.details = {}
         tiles = row()
-        for key, name, accent in [('CPU','Intel Core i5-9300H','#ff597a'), ('GPU','GeForce GTX 1050','#52dfcc'), ('RAM','Memori sistem','#ad90ff')]:
+        self.tile_names = {}
+        for key, name, accent in [('CPU', self.cpu_name, '#ff597a'),
+                                  ('GPU', self.gpu_name or '--', '#52dfcc'),
+                                  ('RAM', 'Memori sistem', '#ad90ff')]:
             value, detail, foot = label('—'), label('—','dim'), label('—','dim')
             value.setStyleSheet(f'color:{accent}; font:700 32px "Inter";')
             chart = Chart(accent)
             self.tiles[key] = (value, detail, foot, chart)
             self.details[key] = label('—', 'dim')
+            title = self.tile_names[key] = label(name, 'heading')
+            title.setTextFormat(Qt.TextFormat.PlainText)
+            title.setWordWrap(True)
             tiles.addWidget(card(row(label(key, 'heading'), None, detail), value, chart,
-                                 label(name, 'heading'), self.details[key], foot), 1)
+                                 title, self.details[key], foot), 1)
         self.profiles = {}
         choices = row()
         for key, name in PROFILES.items():
@@ -381,6 +391,11 @@ class Panel(QWidget):
         if reason:
             self.gpu_values(None, None, reason)
             return
+        if not self.uses_nvidia:
+            if self.vram_mib is None:
+                self.vram_mib = telemetry.drm_vram_mib(self.gpu_device)
+            self.gpu_values(None, None, 'Tidak tersedia')
+            return
         self.gpu_timer.start(1700)
         self.gpu.start('/usr/bin/nvidia-smi', [
             '-i', self.gpu_device.name, '--query-gpu='+telemetry.GPU_FIELDS,
@@ -402,12 +417,17 @@ class Panel(QWidget):
     def gpu_done(self, exit_code, exit_status):
         self.gpu_timer.stop()
         self.gpu.readAllStandardError()
-        output = bytes(self.gpu.readAllStandardOutput()).decode('ascii', 'replace')
+        output = bytes(self.gpu.readAllStandardOutput()).decode('utf-8', 'replace')
         reason = telemetry.gpu_unavailable(self.gpu_device)
         sample = telemetry.parse_gpu(output)
         if reason or exit_code or exit_status != QProcess.ExitStatus.NormalExit or sample is None:
             self.gpu_values(None, None, reason or 'Tidak tersedia')
             return
+        # Keep the last valid identification when a sensor temporarily returns N/A.
+        if sample.name and sample.name != self.gpu_name:
+            self.gpu_name = sample.name
+            self.tile_names['GPU'].setText(self.gpu_name)
+        self.vram_mib = sample.total_mib or self.vram_mib
         self.clocks = sample.clocks
         self.gpu_power = sample.power
         self.gpu_voltage = telemetry.gpu_voltage(self.gpu_device, self.gpu_rail)

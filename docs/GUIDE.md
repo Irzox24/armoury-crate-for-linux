@@ -45,6 +45,8 @@ Klik **Manual** atau **Edit Mode Manual**. Profil Manual hanya mengatur kedua ki
 
 ### Sensor
 
+Beranda membaca nama CPU dari `/proc/cpuinfo` dan nama GPU dari data PCI. Saat GPU NVIDIA aktif, panel memakai nama dan kapasitas VRAM yang dilaporkan `nvidia-smi`. Untuk GPU lain, panel membaca kapasitas jika driver menyediakan `mem_info_vram_total`. Angka di bawah gambar laptop menunjukkan kapasitas total. Misalnya, 4096 MiB ditampilkan sebagai 4 GiB. Jika GPU tidur, panel mempertahankan data terakhir selama sesi berjalan. Jika kapasitas belum terbaca, panel menampilkan `VRAM --`.
+
 Beranda dan Monitor Sumber Daya mengambil sampel setiap detik saat terlihat. Grafik menampung 60 sampel. Frekuensi CPU menggunakan CPU 0. Kecepatan RAM bertanda **(BIOS)** menunjukkan konfigurasi perangkat. Penyimpanan mengacu ke sistem berkas root. Tanda **--** berarti data tidak tersedia, termasuk tegangan CPU/GPU dan daya GTX 1050 yang belum dilaporkan driver di unit ini. Panel melewati permintaan NVIDIA ketika GPU tertidur.
 
 ### Gulir dan navigasi

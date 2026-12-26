@@ -190,6 +190,19 @@ class EditionTests(TestCase):
                 self.assertEqual(set(glyph_counts(face, label)), {"Selawik"})
                 self.assertLessEqual(QFontMetrics(face).horizontalAdvance(label), width)
 
+    def test_home_renders_detected_hardware_in_the_existing_text_rows(self):
+        w = self.w
+        w.cpu_name = "AMD Ryzen 9 7945HX with Radeon Graphics"
+        w.gpu_name = "NVIDIA GeForce RTX 4070 Laptop GPU"
+        w.vram_mib = 8192
+        with patch("ui20.tx", wraps=ui20.tx) as draw:
+            self.assertFalse(w.grab().isNull())
+        expected = [w.cpu_name, "NVIDIA GeForce RTX 4070 Laptop GPU · VRAM 8 GiB"]
+        rows = [c for c in draw.call_args_list if len(c.args) > 4 and c.args[4] in expected]
+        self.assertEqual([c.args[4] for c in rows], expected)
+        self.assertLess(rows[0].args[2], rows[1].args[2])
+        self.assertTrue(all(not c.kwargs.get("laptop") for c in rows))
+
     def test_display_name_only_on_home(self):
         w = self.w
         home = next(b for b, key, page, _ in w.hits if key == "device" and page == "Home")
