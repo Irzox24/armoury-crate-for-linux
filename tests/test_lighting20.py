@@ -25,7 +25,7 @@ class Settings(TestCase):
         self.enterContext(patch.dict(os.environ, WAYLAND_DISPLAY="wayland-0"))
         self.source = self.enterContext(patch.object(lights, "source", return_value="ac"))
         self.watcher = Mock(idle=False)
-        self.state = dict(LedPower=([(1, False, True, False, False)],), Brightness=3)
+        self.state = {"LedPower": ([(1, False, True, False, False)],), "Brightness": 3}
         self.obj = Mock()
         self.enterContext(patch("aura.controller", return_value=(self.obj, self.state)))
         self.raw = self.enterContext(patch("aura.raw_power"))

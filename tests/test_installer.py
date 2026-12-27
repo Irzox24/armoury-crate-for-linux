@@ -39,7 +39,14 @@ class Installation(unittest.TestCase):
                 if shutil.which("desktop-file-validate"):
                     subprocess.run(["desktop-file-validate", str(file)], check=True)
             app = home / installer.APP
-            for item in ("edition20.py", "home20.py", "assets/windows/studio.png", "rog-native", "LICENSE", "NOTICE.md"):
+            for item in (
+                "edition20.py",
+                "home20.py",
+                "assets/windows/studio.png",
+                "rog-native",
+                "LICENSE",
+                "NOTICE.md",
+            ):
                 self.assertTrue((app / item).is_file(), item)
             self.assertIn("### Aura Creator", (app / "GUIDE.md").read_text())
             self.assertFalse((home / ".local/share/applications/rog-control-center.desktop").exists())

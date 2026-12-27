@@ -63,7 +63,7 @@ def remember(owner, key, project):
         level = owner.bright.currentData()
     if level not in (1, 2, 3):
         level = 1
-    record = dict(name=key, brightness=int(level), project=project)
+    record = {"name": key, "brightness": int(level), "project": project}
     owner.prefs.setValue(PREF, json.dumps(record, separators=(",", ":")))
     sync(owner.prefs)
 

@@ -65,11 +65,19 @@ def valid_tracks(rows, count):
 
 
 def new_track(name, zones):
-    return dict(name=name, zones=sorted(set(zones)), visible=True, clips=[])
+    return {"name": name, "zones": sorted(set(zones)), "visible": True, "clips": []}
 
 
 def block(fx, start, end, color):
-    return dict(fx=fx, start=start, end=end, color=color, second="#0055ff", speed=3, reverse=False)
+    return {
+        "fx": fx,
+        "start": start,
+        "end": end,
+        "color": color,
+        "second": "#0055ff",
+        "speed": 3,
+        "reverse": False,
+    }
 
 
 def color_at(clip, pos, rank, count):

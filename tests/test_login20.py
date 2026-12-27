@@ -39,8 +39,8 @@ class LoginTests(TestCase):
         w.quick_profile = QComboBox(w)
         w.quick_profile.setModel(w.creator.profile.model())
         w.tray = Mock()
-        self.project = dict(frames=[["#66aabb"] * 7, ["#ff0011"] * 7], ms=600)
-        self.state = dict(LedPower=([(1, True, True, False, True)],), Brightness=2)
+        self.project = {"frames": [["#66aabb"] * 7, ["#ff0011"] * 7], "ms": 600}
+        self.state = {"LedPower": ([(1, True, True, False, True)],), "Brightness": 2}
         self.controller = self.enterContext(patch("aura.controller", return_value=("obj", self.state)))
         self.write = self.enterContext(patch("panel.verified"))
         self.zones = lighting20.DEFAULTS.copy()
@@ -86,7 +86,7 @@ class LoginTests(TestCase):
     def test_stopped_disabled_missing_invalid(self):
         w = self.w
         login20.restore(w)
-        for invalid in ["!", "[]", "null", json.dumps(dict(name="Sore", brightness=3, project={}))]:
+        for invalid in ["!", "[]", "null", json.dumps({"name": "Sore", "brightness": 3, "project": {}})]:
             w.prefs.setValue(login20.PREF, invalid)
             login20.restore(w)
         self.controller.assert_not_called()

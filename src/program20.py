@@ -33,12 +33,12 @@ def extract(lab, out):
             continue
         params = fx["params"]
         color = params["initColor"]
-        entry = dict(
-            id=fx["id"],
-            zones=[0 if x == 0 else x - 1 for x in ids],
-            hls=[float(color[k]) for k in ("hue", "lightness", "saturation")],
-            waves={},
-        )
+        entry = {
+            "id": fx["id"],
+            "zones": [0 if x == 0 else x - 1 for x in ids],
+            "hls": [float(color[k]) for k in ("hue", "lightness", "saturation")],
+            "waves": {},
+        }
         if "animelist" in params:
             entry["audio"] = {k: int(v) for k, v in params["animelist"].items()}
         for w in params["waveList"]["wave"]:

@@ -913,12 +913,12 @@ class Creator(ui20.Surface):
             project = self.original.get(key) or self.saved[key]
             if key == "yt" and self.local_yt:
                 project = self.local_yt
-            self.drafts[key] = dict(
-                frames=[f.copy() for f in project["frames"]],
-                ms=project.get("ms", 600),
-                source=project.get("source", key if key in self.original and key != "Baru" else None),
-                tracks=deepcopy(project.get("tracks", [])),
-            )
+            self.drafts[key] = {
+                "frames": [f.copy() for f in project["frames"]],
+                "ms": project.get("ms", 600),
+                "source": project.get("source", key if key in self.original and key != "Baru" else None),
+                "tracks": deepcopy(project.get("tracks", [])),
+            }
             for field in EXTRAS:
                 if field in project:
                     self.drafts[key][field] = deepcopy(project[field])

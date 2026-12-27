@@ -533,8 +533,9 @@ def home_values(w, p, region):
     if region.intersects(d.targets["memory"]):
         meter(second_x, 579, "Penyimpanan", "storage")
         meter(second_x, 639, "RAM", "ram")
-    if region.intersects(QRectF(base_x - 2, d.y(690) - fs, d.end - base_x + 4,
-                               d.y(717) - d.y(690) + 2 * fs).toAlignedRect()):
+    if region.intersects(
+        QRectF(base_x - 2, d.y(690) - fs, d.end - base_x + 4, d.y(717) - d.y(690) + 2 * fs).toAlignedRect()
+    ):
         for x in (base_x, second_x):
             pair(x, 690, "--", "--")
             pair(x, 717, "--", "--")

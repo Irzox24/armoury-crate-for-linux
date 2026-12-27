@@ -38,7 +38,7 @@ class HomeMotionTests(TestCase):
         self.advance(1.21)
         sample = self.m.values["cpu_load"]
         self.assertEqual(sample.text, "40%")
-        self.assertAlmostEqual(sample.ratio, .4)
+        self.assertAlmostEqual(sample.ratio, 0.4)
         self.advance(1.6)
         self.assertEqual(self.m.values["cpu_load"], reading("80%", 100))
         self.assertFalse(self.m.timer.isActive())
@@ -76,7 +76,7 @@ class HomeMotionTests(TestCase):
             ("80 °C", "60 °C", "70 °C"),
             ("6000 RPM", "0 RPM", "3000 RPM"),
         ]:
-            self.assertEqual(reading(a).toward(reading(b), .5).text, mid)
+            self.assertEqual(reading(a).toward(reading(b), 0.5).text, mid)
         self.assertFalse(reading("7.1 / 15.5 GiB").compatible(reading("7.5 / 16.0 GiB")))
 
     def test_stops_when_hidden_or_off_page(self):

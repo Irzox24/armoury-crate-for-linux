@@ -29,7 +29,7 @@ class Patterns(TestCase):
     def test_stereo(self):
         side = stereo(struct.pack("<hh", 12000, 0) * 40)
         self.assertEqual(side, (1, 0))
-        p = Pattern(14, dict(palette=0, color="#ff0000", sensitivity=50, decay=0))
+        p = Pattern(14, {"palette": 0, "color": "#ff0000", "sensitivity": 50, "decay": 0})
         frame = p.render(0, side)
         self.assertGreater(frame[1][0], frame[0][0])
         self.assertGreater(frame[3][0], frame[4][0])
@@ -37,7 +37,7 @@ class Patterns(TestCase):
         self.assertEqual(p.render(3)[1], (0, 0, 0))
 
     def test_music(self):
-        p = Pattern(11, dict(palette=1, color="#ff0000", sensitivity=50))
+        p = Pattern(11, {"palette": 1, "color": "#ff0000", "sensitivity": 50})
         frame = p.render(0, (1, 1))
         self.assertTrue(any(frame[0]))
         self.assertEqual(frame[1], (0, 0, 0))
@@ -51,7 +51,7 @@ class Patterns(TestCase):
         self.assertEqual(averages(buf, (0, 0, 64, 30))[:3], bytes((31, 14, 50)))
         with self.assertRaises(ValueError):
             averages(buf, (60, 0, 64, 30))
-        p = Pattern(13, dict(mirror=True))
+        p = Pattern(13, {"mirror": True})
         rgb = [tuple(out[i : i + 3]) for i in range(0, 21, 3)]
         self.assertEqual(p.render(0, screen=rgb), rgb)
         p.opt["mirror"] = False
@@ -64,7 +64,7 @@ class Patterns(TestCase):
         self.assertEqual(Pattern(15, {}).render(0), [(0, 0, 0)] * 7)
 
     def test_creator(self):
-        p = Pattern("creator", dict(frames=[["#FF0000"] * 7, ["#0000FF"] * 7], ms=600))
+        p = Pattern("creator", {"frames": [["#FF0000"] * 7, ["#0000FF"] * 7], "ms": 600})
         self.assertEqual(p.render(0.4)[0], (255, 0, 0))
         self.assertEqual(p.render(0.7)[1], (0, 0, 255))
         self.assertEqual(p.render(1.3)[4], (255, 0, 0))

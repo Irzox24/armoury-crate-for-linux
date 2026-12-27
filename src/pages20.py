@@ -129,7 +129,11 @@ def chevron(p, x, y, expanded=True, hover=False):
 
 class Device(Page):
     BASIC: ClassVar[dict[int | None, str]] = {
-        0: "Statis", 1: "Bernapas", 9: "Berkedip", 2: "Siklus warna", None: "Aura Sync"
+        0: "Statis",
+        1: "Bernapas",
+        9: "Berkedip",
+        2: "Siklus warna",
+        None: "Aura Sync",
     }
 
     def __init__(self, w):

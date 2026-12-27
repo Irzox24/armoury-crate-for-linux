@@ -45,6 +45,13 @@ Documentation changes need no hardware setup. For application work, review the [
 
 ## Testing
 
+Run Ruff 0.17.8 from the repository root. Ruff is a development tool and can run in a separate virtual environment.
+
+```sh
+ruff check .
+ruff format --check .
+```
+
 Run the installer tests from the repository root. They use a temporary home directory and simulate service changes.
 
 ```sh

@@ -433,7 +433,7 @@ class Timeline(QWidget):
                 source = i - len(e.tracks)
                 name, fx = originals[source]
                 on = source not in hidden
-                clips = [dict(start=0, end=len(e.frames), fx=fx)] if fx else []
+                clips = [{"start": 0, "end": len(e.frames), "fx": fx}] if fx else []
             else:
                 row = e.tracks[i]
                 name, on, clips = row["name"], row["visible"], row["clips"]

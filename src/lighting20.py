@@ -31,9 +31,14 @@ TIMES = {
     3600: "60 menit",
 }
 SOURCES = {"both": "Keduanya", "battery": "Baterai", "ac": "Adaptor"}
-DEFAULTS = dict(
-    battery_keyboard=True, battery_bar=True, ac_keyboard=True, ac_bar=True, timeout=0, scope="both"
-)
+DEFAULTS = {
+    "battery_keyboard": True,
+    "battery_bar": True,
+    "ac_keyboard": True,
+    "ac_bar": True,
+    "timeout": 0,
+    "scope": "both",
+}
 FIRMWARE = ("boot", "awake", "sleep")
 
 
@@ -307,6 +312,7 @@ def listen():
         "org.freedesktop.login1",
         "/org/freedesktop/login1",
     )
+
     def controller_changed(service, old, new):
         if new:
             policy.check_boot = True

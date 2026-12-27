@@ -217,14 +217,14 @@ class BasicPanel(Surface):
 
     def options(self):
         colors = self.scheme if self.palette == "gradient" else [c.name() for c in self.owner.palette_rgb]
-        return dict(
-            mode=self.key,
-            colors=tuple(colors),
-            palette=self.palette,
-            seed=self.seed,
-            speed=self.speed.value(),
-            direction=self.owner.direction.currentData() if self.key == 3 else self.axis,
-        )
+        return {
+            "mode": self.key,
+            "colors": tuple(colors),
+            "palette": self.palette,
+            "seed": self.seed,
+            "speed": self.speed.value(),
+            "direction": self.owner.direction.currentData() if self.key == 3 else self.axis,
+        }
 
     def apply(self) -> None:
         if not self.isVisible() or not self.isEnabled() or self.key != self.owner.mode.currentData():
@@ -376,11 +376,11 @@ class LivePanel(Surface):
     def __init__(self, w):
         super().__init__(w, 480, 610)
         self.options = {
-            10: dict(base="#ff0080", star="#ff00ff", speed=100, background=True, random=False),
-            11: dict(palette=2, color="#ff0000", sensitivity=100),
-            12: dict(low=40, high=60),
-            13: dict(region=(0, 0, 64, 30), mirror=False),
-            14: dict(palette=0, color="#ff0000", sensitivity=50, decay=0),
+            10: {"base": "#ff0080", "star": "#ff00ff", "speed": 100, "background": True, "random": False},
+            11: {"palette": 2, "color": "#ff0000", "sensitivity": 100},
+            12: {"low": 40, "high": 60},
+            13: {"region": (0, 0, 64, 30), "mirror": False},
+            14: {"palette": 0, "color": "#ff0000", "sensitivity": 50, "decay": 0},
             15: {},
         }
         self.key = None

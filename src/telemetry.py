@@ -34,12 +34,23 @@ class Laptop:
 
 def laptop_identity(dmi=Path("/sys/class/dmi/id"), prefs=None):
     """Read display labels once. Never use these aliases to authorize hardware access."""
+
     def clean(value):
         text = " ".join(value.split()) if isinstance(value, str) else ""
-        if text.casefold().rstrip(".") in {
-            "unknown", "none", "default string", "to be filled by o.e.m",
-            "system product name", "system family", "base board product name",
-        } or "<" in text or ">" in text:
+        if (
+            text.casefold().rstrip(".")
+            in {
+                "unknown",
+                "none",
+                "default string",
+                "to be filled by o.e.m",
+                "system product name",
+                "system family",
+                "base board product name",
+            }
+            or "<" in text
+            or ">" in text
+        ):
             return ""
         return text[:80]
 
@@ -47,14 +58,14 @@ def laptop_identity(dmi=Path("/sys/class/dmi/id"), prefs=None):
     product = clean(_read(dmi / "product_name"))
     board = clean(_read(dmi / "board_name"))
     # ASUS often repeats the board twice, e.g. "ROG Strix G15 G513RC_G513RC".
-    product = re.sub(r"\b([A-Z0-9-]+)_\1$", r"\1", product, flags=re.I)
+    product = re.sub(r"\b([A-Z0-9-]+)_\1$", r"\1", product, flags=re.IGNORECASE)
     model = board
     if not model:
-        code = re.search(r"\b(G\d{3}[A-Z0-9]+)$", product, re.I)
+        code = re.search(r"\b(G\d{3}[A-Z0-9]+)$", product, re.IGNORECASE)
         model = code.group(1).upper() if code else ""
     name = product
     if model:
-        name = re.sub(rf"(?:^|[ _]){re.escape(model)}$", "", product, flags=re.I)
+        name = re.sub(rf"(?:^|[ _]){re.escape(model)}$", "", product, flags=re.IGNORECASE)
     if not name or family.casefold().startswith(name.casefold() + " "):
         name = family
     if (

@@ -163,10 +163,13 @@ class TelemetryTest(TestCase):
 
     def test_partial_nvidia_readings(self):
         sample = telemetry.parse_gpu("0, 51, [N/A], 4096, 151, 1911, 405, [N/A], NVIDIA Test\n")
-        self.assertEqual(sample, telemetry.GpuSample(0, 51, "—", (151, 1911, 405), "--", "NVIDIA Test", 4096))
+        self.assertEqual(
+            sample, telemetry.GpuSample(0, 51, "—", (151, 1911, 405), "--", "NVIDIA Test", 4096)
+        )
         sample = telemetry.parse_gpu("[N/A], N/A, 450, 4096, 1500, N/A, 3504, 34.21, [N/A]")
         self.assertEqual(
-            sample, telemetry.GpuSample(None, None, "450 / 4096 MiB", (1500, None, 3504), "34.2 W", "", 4096)
+            sample,
+            telemetry.GpuSample(None, None, "450 / 4096 MiB", (1500, None, 3504), "34.2 W", "", 4096),
         )
         row = '0, 55, 123, [N/A], 500, 2100, 400, [N/A], "GPU, mobile"'
         sample = telemetry.parse_gpu(row)

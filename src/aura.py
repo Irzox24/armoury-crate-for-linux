@@ -1,7 +1,8 @@
 """ASUS G531GD, N-KEY 1866. Use only asusd 6.3.2 lighting operations."""
 
-from pathlib import Path
 import re
+from pathlib import Path
+
 import dbus
 
 SERVICE = "xyz.ljones.Asusd"

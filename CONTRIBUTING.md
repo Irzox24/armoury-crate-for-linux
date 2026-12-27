@@ -28,6 +28,13 @@ Jika salah satu berkas tidak ada, sebutkan di laporan. Lampirkan gambar menu dar
 
 ## Pengujian
 
+Periksa kode dari akar repositori dengan Ruff 0.17.8. Ruff hanya diperlukan untuk pengembangan dan dapat dipasang di lingkungan virtual terpisah.
+
+```sh
+ruff check .
+ruff format --check .
+```
+
 Jalankan dari akar repositori dengan Python sistem di lingkungan uji yang sesuai. Sebagian uji integrasi memerlukan G531GD, asusd, dan sesi KDE. Mode offscreen hanya menyembunyikan jendela. Gunakan tiruan untuk setiap operasi tulis perangkat.
 
 ```sh

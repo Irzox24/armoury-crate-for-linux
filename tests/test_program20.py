@@ -20,7 +20,7 @@ from live_aura import Pattern, from_hex, zoned
 
 
 def profile():
-    return dict(source="yt", frames=deepcopy(program20.reference()[1]), tracks=[], ms=600)
+    return {"source": "yt", "frames": deepcopy(program20.reference()[1]), "tracks": [], "ms": 600}
 
 
 class Colors(TestCase):

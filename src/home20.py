@@ -27,8 +27,10 @@ class Reading:
 
     def compatible(self, other):
         return (
-            self.value is not None and other.value is not None
-            and self.suffix == other.suffix and self.decimals == other.decimals
+            self.value is not None
+            and other.value is not None
+            and self.suffix == other.suffix
+            and self.decimals == other.decimals
         )
 
     def toward(self, target, fraction):
@@ -36,7 +38,9 @@ class Reading:
             return target
         t = fraction * fraction * (3 - 2 * fraction)
         return Reading(
-            self.value + (target.value - self.value) * t, self.suffix, self.decimals,
+            self.value + (target.value - self.value) * t,
+            self.suffix,
+            self.decimals,
             self.ratio + (target.ratio - self.ratio) * t,
         )
 
@@ -61,8 +65,12 @@ def snapshot(w):
     memory = reading(f"{used} / {rt.text()}" if rt.text() != "--" else "--")
     storage = Reading(None, "--")
     if disk and disk.total:
-        storage = Reading(round(disk.used / 2**30, 1), f" / {disk.total / 2**30:.1f} GiB", 1,
-                          round(disk.used / disk.total, 4))
+        storage = Reading(
+            round(disk.used / 2**30, 1),
+            f" / {disk.total / 2**30:.1f} GiB",
+            1,
+            round(disk.used / disk.total, 4),
+        )
     mode = w.active_mode()
     return {
         "cpu_clock": reading(unit(w.cpu_mhz, " MHz"), w.cpu_max_mhz),
@@ -89,8 +97,10 @@ def dirty_region(d, keys):
     area = QRegion()
     pad = max(12, round(17 * d.scale) + 2)
     for prefix, x, first, last in (
-        ("cpu_", d.x, 261, 426), ("gpu_", d.second, 261, 453),
-        ("fan_", d.x, 579, 659), (("storage", "ram"), d.second, 579, 659),
+        ("cpu_", d.x, 261, 426),
+        ("gpu_", d.second, 261, 453),
+        ("fan_", d.x, 579, 659),
+        (("storage", "ram"), d.second, 579, 659),
     ):
         if any(key.startswith(prefix) for key in keys):
             rect = QRectF(x - 3, d.y(first) - pad, d.col + 6, d.y(last) - d.y(first) + 2 * pad)

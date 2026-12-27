@@ -42,12 +42,12 @@ class DeviceLighting(TestCase):
         self.device.AllModeData.return_value = {
             k: (k, 0, (1, 2, 3), (5, 6, 7), "Med", "Left") for k in (0, 1, 2, 3, 10)
         }
-        self.state = dict(
-            LedPower=([(1, False, True, False, False)],),
-            LedMode=0,
-            Brightness=3,
-            SupportedBasicModes=[0, 1, 2, 3, 10],
-        )
+        self.state = {
+            "LedPower": ([(1, False, True, False, False)],),
+            "LedMode": 0,
+            "Brightness": 3,
+            "SupportedBasicModes": [0, 1, 2, 3, 10],
+        }
         self.controller = self.enterContext(
             patch("aura.controller", return_value=(self.device, self.state))
         )

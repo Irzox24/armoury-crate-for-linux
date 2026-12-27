@@ -253,14 +253,14 @@ class LightingTest(TestCase):
         self.addCleanup(runtime.cleanup)
         self.enterContext(patch.dict(os.environ, {"XDG_RUNTIME_DIR": runtime.name}))
         obj = Mock()
-        state = dict(
-            SupportedBasicZones=[1, 2, 3, 4],
-            SupportedBasicModes=[0, 1],
-            Brightness=3,
-            LedMode=1,
-            LedModeData=(1, 0, (1, 2, 3), (4, 5, 6), "Low", "Right"),
-            LedPower=([(1, False, True, False, False)],),
-        )
+        state = {
+            "SupportedBasicZones": [1, 2, 3, 4],
+            "SupportedBasicModes": [0, 1],
+            "Brightness": 3,
+            "LedMode": 1,
+            "LedModeData": (1, 0, (1, 2, 3), (4, 5, 6), "Low", "Right"),
+            "LedPower": ([(1, False, True, False, False)],),
+        }
         with (
             patch("lighting20.frame_mask", return_value=(True, True)),
             patch("aura.controller", return_value=(obj, state)),

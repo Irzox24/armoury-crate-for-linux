@@ -265,13 +265,17 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
             if index == 1:
                 self.effect_view.update_state()
             if not self.creator.available:
-                message = "Pengontrol Aura tidak tersedia. Aura Creator tetap dapat digunakan untuk pratinjau."
+                message = (
+                    "Pengontrol Aura tidak tersedia. Aura Creator tetap dapat digunakan untuk pratinjau."
+                )
             elif index == 0:
                 message = "Atur zona lampu di Perangkat → G531GD → Pencahayaan → Pengaturan Umum."
             elif index == 1:
                 message = "Kecerahan langsung berubah."
             else:
-                message = "Putar untuk melihat pratinjau. Gunakan Simpan dan terapkan untuk memperbarui lampu."
+                message = (
+                    "Putar untuk melihat pratinjau. Gunakan Simpan dan terapkan untuk memperbarui lampu."
+                )
             self.status.setText(message)
         elif self.page == "Scenario Profile":
             self.pages.setCurrentIndex(self.embedded["Scenario Profile"] if index == 0 else 2)

@@ -2,12 +2,11 @@
 
 import argparse
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import dbus
 from PyQt6.QtGui import QKeySequence
-
 
 COMPONENT = "rog-g531gd-hotkeys.desktop"
 TITLE = "ROG G531GD Control"
@@ -106,9 +105,7 @@ def main():
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     target = data / "kglobalaccel" / COMPONENT
     bus = dbus.SessionBus()
-    accel = dbus.Interface(
-        bus.get_object("org.kde.kglobalaccel", "/kglobalaccel"), "org.kde.KGlobalAccel"
-    )
+    accel = dbus.Interface(bus.get_object("org.kde.kglobalaccel", "/kglobalaccel"), "org.kde.KGlobalAccel")
     if args.command == "install":
         install(accel, target, app)
     elif args.command == "remove":
