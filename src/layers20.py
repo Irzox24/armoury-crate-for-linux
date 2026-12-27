@@ -82,7 +82,7 @@ def color_at(clip, pos, rank, count):
     offset = rank / count
     if fx in ("Pelangi", "Siklus warna"):
         hue = (t - (offset if fx == "Pelangi" else 0)) % 1
-        return "#%02x%02x%02x" % tuple(round(c * 255) for c in colorsys.hsv_to_rgb(hue, 1, 1))
+        return "#" + bytes(round(c * 255) for c in colorsys.hsv_to_rgb(hue, 1, 1)).hex()
     base = bytes.fromhex(clip["color"][1:])
     other = (0, 0, 0)
     if fx == "Gradasi":
@@ -98,7 +98,7 @@ def color_at(clip, pos, rank, count):
         level = (0.5 + 0.5 * math.cos(2 * math.pi * (t * (1 + rank % 3) + rank * 0.618))) ** 5
     else:
         return clip["color"]
-    return "#%02x%02x%02x" % tuple(round(a * level + b * (1 - level)) for a, b in zip(base, other))
+    return "#" + bytes(round(a * level + b * (1 - level)) for a, b in zip(base, other)).hex()
 
 
 def render(project, position, levels=(0.0, 0.0), keyboard=None):
@@ -119,8 +119,7 @@ def render(project, position, levels=(0.0, 0.0), keyboard=None):
             other = frames[(int(pos) + 1) % len(frames)]
             weight = part * part * (3 - 2 * part)
             for i, (a, b) in enumerate(zip(colors, other)):
-                mixed = program20.mix(bytes.fromhex(a[1:]), bytes.fromhex(b[1:]), weight)
-                colors[i] = "#%02x%02x%02x" % tuple(round(v) for v in mixed)
+                colors[i] = program20.fade_color(a, b, weight)
     # Rows higher up in the editor have priority over lower rows.
     for row in reversed(project.get("tracks", ())):
         if not row["visible"]:

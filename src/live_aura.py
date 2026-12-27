@@ -1,15 +1,26 @@
 """Temporary ASUS 1866 lighting via asusd. No persistent LED property changes."""
 
+import colorsys
 import fcntl
+import logging
+import math
 import os
+import random
+import subprocess
+import sys
 import time
 from pathlib import Path
+
+from PyQt6.QtCore import QObject, QProcess, Qt, QTimer, pyqtSignal
 
 import aura
 import layers20
 import lighting20
+import monitor20
 import program20
+from monitor20 import stereo
 
+logger = logging.getLogger(__name__)
 SPEED = {"Low": 225, "Med": 235, "High": 245}
 DIRECTION = {"Right": 0, "Left": 1, "Up": 2, "Down": 3}
 TEST = [(180, 180, 180), (240, 0, 0), (225, 110, 0), (0, 220, 0), (0, 225, 220), (0, 0, 245), (220, 0, 235)]
@@ -147,16 +158,6 @@ class Output:
             self.last = None
 
 
-import colorsys
-import math
-import random
-import subprocess
-import sys
-from array import array
-
-from PyQt6.QtCore import QObject, QProcess, Qt, QTimer, pyqtSignal
-
-
 def hue(x):
     return tuple(round(channel * 255) for channel in colorsys.hsv_to_rgb(x % 1, 1, 1))
 
@@ -170,19 +171,6 @@ def from_hex(color):
     if len(color) != 7 or not color.startswith("#"):
         raise ValueError("Kode warna tidak valid.")
     return tuple(rgb(tuple(bytes.fromhex(color[1:]))))
-
-
-def stereo(raw):
-    """RMS of 16-bit stereo playback on the selected output monitor."""
-    samples = array("h")
-    samples.frombytes(raw[: len(raw) // 4 * 4])
-    if sys.byteorder != "little":
-        samples.byteswap()
-
-    def level(values):
-        return min(1, math.sqrt(sum(x * x for x in values) / max(1, len(values))) / 6200)
-
-    return level(samples[::2]), level(samples[1::2])
 
 
 def cpu_sample():
@@ -199,13 +187,13 @@ def cpu_color(value, lo, hi):
     return hue((1 - t) / 3)
 
 
-def playback_monitor():
+def playback_monitor() -> str:
     name = subprocess.check_output(["pactl", "get-default-sink"], text=True, timeout=2).strip()
     if not name:
         raise RuntimeError("Keluaran audio tidak tersedia.")
     monitor = name + ".monitor"
     rows = subprocess.check_output(["pactl", "list", "short", "sources"], text=True, timeout=2)
-    if monitor not in [r.split("\t")[1] for r in rows.splitlines() if "\t" in r]:
+    if not monitor20.has_monitor(rows, monitor):
         raise RuntimeError("Monitor keluaran audio tidak ditemukan.")
     return monitor
 
@@ -384,15 +372,13 @@ class Engine(QObject):
         self.changed.emit()
 
     def follow_yt(self, enabled=True):
-        from monitor20 import OutputMeter
-
         if not enabled:
             if self.creator_meter is not None:
                 self.creator_meter.stop()
                 self.creator_meter.deleteLater()
                 self.creator_meter = None
         elif self.creator_meter is None and self.key == "creator" and program20.is_yt(self.pattern.opt):
-            self.creator_meter = OutputMeter(self)
+            self.creator_meter = monitor20.OutputMeter(self)
             self.creator_meter.start()
 
     def launch(self, program, args):
@@ -448,6 +434,7 @@ class Engine(QObject):
             self.levels = (0, 0)
             self.emit_frame(frame)
         except Exception as exc:
+            logger.debug("Aura frame update failed", exc_info=True)
             self.stop()
             self.failed.emit(str(exc))
 
@@ -479,5 +466,6 @@ class Engine(QObject):
                 else:
                     output.close()
             except Exception as exc:
+                logger.debug("Aura output could not restore the firmware effect", exc_info=True)
                 self.failed.emit("Gagal memulihkan efek. " + str(exc))
         self.changed.emit()

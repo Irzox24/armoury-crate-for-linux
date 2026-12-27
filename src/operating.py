@@ -1,5 +1,6 @@
 """Power modes of the G531GD. Only an explicit Manual apply calls pkexec."""
 
+import logging
 import subprocess
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from PyQt6.QtCore import QObject, QProcess, pyqtSignal
 import panel
 from aura import PLATFORM, properties, proxy, read
 
+logger = logging.getLogger(__name__)
 PROFILE = "/sys/firmware/acpi/platform_profile"
 AC = "/sys/class/power_supply/AC0/online"
 PSTATE = Path("/sys/devices/system/cpu/intel_pstate")
@@ -61,6 +63,7 @@ def cycle(callback=select):
         message = callback(next_key())
         result = 0
     except Exception as exc:
+        logger.debug("Mode hotkey could not switch the platform profile", exc_info=True)
         message, result = str(exc), 1
     try:
         subprocess.run(

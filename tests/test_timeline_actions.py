@@ -75,6 +75,14 @@ class CreatorNavigation(TestCase):
         QTest.mouseClick(t, LEFT, pos=pt)
         self.app.processEvents()
 
+    def test_cancel_save_of_new_draft_keeps_yt_running(self):
+        self.e.profile.setCurrentText("Baru")
+        with patch("creator.QInputDialog.getText", return_value=("", False)) as prompt:
+            self.e.save_apply()
+        prompt.assert_called_once()
+        self.assertEqual(self.e.key, "Baru")
+        self.playback()
+
     def test_studio_navigation_and_draft(self):
         w, e = self.w, self.e
         e.add_layer.click()

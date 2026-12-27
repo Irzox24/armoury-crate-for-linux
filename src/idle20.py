@@ -13,6 +13,8 @@ from struct import pack, unpack_from
 
 from gi.repository import GLib
 
+logger = logging.getLogger(__name__)
+
 # Small, dedicated Wayland connection. No GUI toolkit or generated bindings are
 # needed in the user daemon. Object IDs are local to each connection.
 # https://wayland.freedesktop.org/docs/book/Protocol.html#wire-format
@@ -125,7 +127,7 @@ class IdleWatcher:
             try:
                 self.on_change(idle)
             except Exception:
-                logging.exception("Gagal memperbarui Aura saat status idle berubah.")
+                logger.exception("Gagal memperbarui Aura saat status idle berubah.")
 
     def _disconnect(self):
         if self._source:

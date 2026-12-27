@@ -57,9 +57,12 @@ def laptop_identity(dmi=Path("/sys/class/dmi/id"), prefs=None):
         name = re.sub(rf"(?:^|[ _]){re.escape(model)}$", "", product, flags=re.I)
     if not name or family.casefold().startswith(name.casefold() + " "):
         name = family
-    if board.upper() == "G531GD" and _read(dmi / "sys_vendor").upper().startswith("ASUS"):
-        if name.casefold() in ("", "rog strix", "rog"):
-            name = "ROG Strix G"
+    if (
+        board.upper() == "G531GD"
+        and _read(dmi / "sys_vendor").upper().startswith("ASUS")
+        and name.casefold() in ("", "rog strix", "rog")
+    ):
+        name = "ROG Strix G"
     if prefs is not None and re.fullmatch(r"[A-Za-z0-9.-]+", board):
         name = clean(prefs.value(f"displayName/{board.upper()}", "")) or name
     return Laptop(name or model or "Laptop", model)

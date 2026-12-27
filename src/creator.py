@@ -1,6 +1,7 @@
 """G531GD lighting editor. Source samples are immutable. Hardware playback is opt-in."""
 
 import json
+import logging
 import re
 import time
 from copy import deepcopy
@@ -39,6 +40,7 @@ import ui20
 from live_aura import Output, from_hex
 from timeline20 import EffectTile, Timeline
 
+logger = logging.getLogger(__name__)
 ART = Path(__file__).resolve().parent / "assets/windows"
 NAMES = ["Keyboard", "Sisi kiri", "Sudut kiri", "Depan kiri", "Depan kanan", "Sudut kanan", "Sisi kanan"]
 PREF = "creator/projects"
@@ -533,7 +535,7 @@ class Creator(ui20.Surface):
 
     def output_colors(self):
         if not self.timer.isActive() and self.playing() and self.owner.engine.colors is not None:
-            return ["#%02x%02x%02x" % rgb for rgb in self.owner.engine.colors]
+            return ["#" + bytes(rgb).hex() for rgb in self.owner.engine.colors]
         pos = self.index + self.fraction
         levels = (0.0, 0.0)
         if self.active_profile():
@@ -697,6 +699,9 @@ class Creator(ui20.Surface):
 
         self.menu([("ROG Strix G531GD", choose)])
 
+    def is_yt_draft(self) -> bool:
+        return self.key == "yt" and program20.is_yt(self.drafts[self.key])
+
     def profile_menu(self):
         options = [
             ("Baru", lambda: self.profile.setCurrentText("Baru")),
@@ -704,14 +709,14 @@ class Creator(ui20.Surface):
             ("Impor profil lokal…", self.import_local),
             ("Ekspor profil lokal…", self.export_local),
         ]
-        if self.key == "yt" and program20.is_yt(self.drafts[self.key]):
+        if self.is_yt_draft():
             active = self.owner.prefs.value(program20.METER_PREF, False, type=bool)
             label = "Berhenti mengikuti audio keluaran" if active else "Ikuti audio keluaran"
             options.append((label, lambda: self.audio_yt(not active)))
         self.menu(options)
 
     def keyboard_yt(self, reset=False):
-        if self.key != "yt" or not program20.is_yt(self.drafts[self.key]):
+        if not self.is_yt_draft():
             return
         prefs = self.owner.prefs
         old = program20.keyboard(prefs, self.key)
@@ -961,9 +966,7 @@ class Creator(ui20.Surface):
         self.refresh()
 
     def save_apply(self):
-        if self.key == "yt" and program20.is_yt(self.drafts[self.key]):
-            return self.apply_live(replace=True)
-        if self.save():
+        if self.is_yt_draft() or self.save():
             return self.apply_live(replace=True)
 
     def active_profile(self):
@@ -1068,7 +1071,7 @@ class Creator(ui20.Surface):
     def pick(self):
         if self.timer.isActive() or self.device is not None:
             return
-        if self.zone == 0 and self.key == "yt" and program20.is_yt(self.drafts[self.key]):
+        if self.zone == 0 and self.is_yt_draft():
             return self.keyboard_yt()
         c = QColorDialog.getColor(QColor(self.output_colors()[self.zone]), self, NAMES[self.zone])
         if c.isValid():
@@ -1146,6 +1149,7 @@ class Creator(ui20.Surface):
             try:
                 self.device.send(self.output_colors())
             except Exception as exc:
+                logger.debug("Creator device preview failed", exc_info=True)
                 self.stop()
                 msg = "Uji dihentikan. " + str(exc)
                 self.owner.run(lambda: msg)
@@ -1172,6 +1176,7 @@ class Creator(ui20.Surface):
             try:
                 device.restore()
             except Exception as exc:
+                logger.debug("Creator preview could not restore the previous effect", exc_info=True)
                 QMessageBox.warning(self, "Pemulihan gagal", f"{exc}\nTerapkan kembali efek di Efek Aura.")
         if getattr(self, "key", None) in self.drafts:
             self.refresh()

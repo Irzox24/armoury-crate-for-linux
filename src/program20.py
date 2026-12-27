@@ -84,6 +84,11 @@ def mix(old, new, amount):
     return tuple(a + (b - a) * amount for a, b in zip(old, new))
 
 
+def fade_color(first: str, second: str, weight: float) -> str:
+    channels = mix(bytes.fromhex(first[1:]), bytes.fromhex(second[1:]), weight)
+    return "#" + bytes(round(v) for v in channels).hex()
+
+
 def yt(t, levels=(0.0, 0.0), hidden=()):
     """Evaluate from absolute time, including across the reference timeline boundary.
 
@@ -127,7 +132,7 @@ def yt(t, levels=(0.0, 0.0), hidden=()):
             else:
                 amount = 0.09 + 0.91 * energy
             out[z] = mix(out[z], base, min(1, amount))
-    return ["#%02x%02x%02x" % tuple(round(v * 255) for v in rgb) for rgb in out]
+    return ["#" + bytes(round(v * 255) for v in rgb).hex() for rgb in out]
 
 
 @lru_cache(maxsize=1)
@@ -174,8 +179,7 @@ def overlay_edits(project, pos, colors):
         if b == original[indices[j]][zone]:
             b = live
         if a != live or b != live:
-            mixed = mix(bytes.fromhex(a[1:]), bytes.fromhex(b[1:]), weight)
-            colors[zone] = "#%02x%02x%02x" % tuple(round(v) for v in mixed)
+            colors[zone] = fade_color(a, b, weight)
 
 
 def ease(previous, levels, dt):

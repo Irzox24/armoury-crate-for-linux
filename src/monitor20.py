@@ -1,12 +1,37 @@
-"""Read the current output monitor for Aura Creator, only while explicitly enabled."""
+"""Output monitor selection and stereo levels for Aura Sync and Aura Creator."""
 
+import math
 import os
 import re
+import sys
+from array import array
 from time import monotonic
 
 from PyQt6.QtCore import QObject, QProcess, QTimer
 
 SILENCE = (0.0, 0.0)
+
+
+def has_monitor(rows: str, name: str) -> bool:
+    """Match the source name column from pactl list short sources exactly."""
+    for row in rows.splitlines():
+        fields = row.split("\t", 2)
+        if len(fields) > 1 and fields[1] == name:
+            return True
+    return False
+
+
+def stereo(raw: bytes) -> tuple[float, float]:
+    """RMS of 16-bit stereo playback on the selected output monitor."""
+    samples = array("h")
+    samples.frombytes(raw[: len(raw) // 4 * 4])
+    if sys.byteorder != "little":
+        samples.byteswap()
+
+    def level(values):
+        return min(1, math.sqrt(sum(x * x for x in values) / max(1, len(values))) / 6200)
+
+    return level(samples[::2]), level(samples[1::2])
 
 
 class OutputMeter(QObject):
@@ -93,7 +118,7 @@ class OutputMeter(QObject):
         self._pactl(["list", "short", "sources"], lambda rows: self._connect(name, rows))
 
     def _connect(self, name, rows):
-        if not any(row.split("\t")[1:2] == [name] for row in rows.splitlines()):
+        if not has_monitor(rows, name):
             return
         child = self._reader = QProcess(self)
         self._monitor = name
@@ -124,8 +149,6 @@ class OutputMeter(QObject):
     def _read(self, child):
         if child is not self._reader:
             return
-        from live_aura import stereo
-
         raw = self._tail + bytes(child.readAllStandardOutput())
         end = len(raw) - len(raw) % 4
         self._tail = raw[end:]

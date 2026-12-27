@@ -544,12 +544,13 @@ def home_values(w, p, region):
     position = values["mode"].value
     if position is not None:
         gold(p, base_x + position * d.mode_width, d.y(911), d.mode_width, 59 * d.sy, w.accent)
+    active_mode = w.active_mode()
+    icon_size = max(19, round(41 * k))
     for i, (label, key) in enumerate(MODES):
         x = base_x + i * d.mode_width
-        active = key == w.active_mode()
+        active = key == active_mode
         if not w.modes[key].isEnabled():
             p.setOpacity(0.43)
-        icon_size = max(19, round(41 * k))
         icon = w.mode_icons[i][0].pixmap(icon_size, icon_size)
         pix(p, icon, x + (d.mode_width - icon_size) / 2, d.y(891) - icon_size / 2, icon_size, icon_size)
         tx(p, x, d.y(941), d.mode_width, label, max(10, round(19 * k)), fg if active else dim, "m", active)
@@ -677,8 +678,7 @@ class Lighting(Surface):
     def __init__(self, w):
         super().__init__(w, 1860, 810)
         self.read_only = None
-        self.loaded_effect = None
-        self.dirty = False
+        self.loaded_mode = None
         self.advanced = False
         self.games = w.prefs.value("game_lighting", True, type=bool)
         for i, b in enumerate(w.tiles_aura):
@@ -730,7 +730,6 @@ class Lighting(Surface):
     def select_live(self, key):
         self.read_only = None
         self.advanced = False
-        self.dirty = False
         self.owner.quick_profile.setCurrentIndex(-1)
         self.live.select(key)
         self.update_state()
@@ -797,7 +796,6 @@ class Lighting(Surface):
         self.live.select(None)
         self.advanced = True
         self.read_only = None
-        self.dirty = False
         self.update_state()
 
     def select_panel(self, key):
@@ -805,22 +803,11 @@ class Lighting(Surface):
         self.live.select(None)
         self.read_only = key
         self.advanced = False
-        self.dirty = False
         self.owner.quick_profile.setCurrentIndex(-1)
         self.update_state()
 
-    def current_effect(self):
-        w = self.owner
-        return (
-            w.mode.currentData(),
-            tuple(color.name() for color in getattr(w, "palette_rgb", ())),
-            w.speed.currentData(),
-            w.direction.currentData(),
-        )
-
     def mark_dirty(self, *args):
         if not self.read_only and not self.live.key and not self.advanced and self.isVisible():
-            self.dirty = True
             self.update_state()
 
     def resume_basic(self):

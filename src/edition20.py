@@ -42,9 +42,8 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 GOLD = "#ebcb66"
 WHITE = "#f4f4f4"
 GRAY = "#b4b4b4"
-STYLE = (
-    """
-QWidget {color:#f2f2f2; font:15px %s;}
+STYLE = """
+QWidget {color:#f2f2f2; font:15px @FONT_STACK@;}
 QWidget#window {background:#101010;}
 QScrollBar:vertical {border:none;background:#171717; width:9px; margin:0;}
 QScrollBar::handle:vertical {min-height:22px;background:#dadada;border:2px solid #171717;}
@@ -75,9 +74,7 @@ QSlider::groove:horizontal {height:4px; background:#555;}
 QSlider::sub-page:horizontal {background:#e4c36a;}
 QSlider::handle:horizontal {background:#f8f8f8; width:10px; margin:-6px 0;}
 QToolTip {background:#212121;color:#f5f5f5;border:1px solid #947f4c;padding:6px;}
-"""
-    % ui20.CSS_FONTS
-)
+""".replace("@FONT_STACK@", ui20.CSS_FONTS)
 
 
 ID = {
@@ -268,19 +265,16 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
             if index == 1:
                 self.effect_view.update_state()
             if not self.creator.available:
-                self.status.setText(
-                    "Pengontrol Aura tidak tersedia. Aura Creator tetap dapat digunakan untuk pratinjau."
-                )
+                message = "Pengontrol Aura tidak tersedia. Aura Creator tetap dapat digunakan untuk pratinjau."
+            elif index == 0:
+                message = "Atur zona lampu di Perangkat → G531GD → Pencahayaan → Pengaturan Umum."
+            elif index == 1:
+                message = "Kecerahan langsung berubah."
             else:
-                self.status.setText(
-                    "Atur zona lampu di Perangkat → G531GD → Pencahayaan → Pengaturan Umum."
-                    if index == 0
-                    else "Kecerahan langsung berubah."
-                    if index == 1
-                    else "Putar untuk melihat pratinjau. Gunakan Simpan dan terapkan untuk memperbarui lampu."
-                )
+                message = "Putar untuk melihat pratinjau. Gunakan Simpan dan terapkan untuk memperbarui lampu."
+            self.status.setText(message)
         elif self.page == "Scenario Profile":
-            self.pages.setCurrentIndex(4 if index == 0 else 2)
+            self.pages.setCurrentIndex(self.embedded["Scenario Profile"] if index == 0 else 2)
             if index == 0:
                 self.library.prepare()
             else:
@@ -357,10 +351,10 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
         self.session = operating.ManualSession(self)
         self.session.changed.connect(self.manual_changed)
         self.grips = create_edges(self)
-        self.embedded = {"Resource Monitor": 0, "Aura Sync": 1, "Scenario Profile": 4, "Games Library": 3}
+        self.embedded = {"Resource Monitor": 0, "Aura Sync": 1}
         self.library = Library(self)
-        self.pages.addWidget(self.library.view)
-        self.pages.addWidget(self.library.editor)
+        self.embedded["Games Library"] = self.pages.addWidget(self.library.view)
+        self.embedded["Scenario Profile"] = self.pages.addWidget(self.library.editor)
         self.landing = combo({p: p for p in PAGES})
         self.landing.setParent(self)
         self.landing.setCurrentIndex(max(0, self.landing.findText(self.prefs.value("landing", "Home"))))
@@ -633,6 +627,20 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
             self.notice.start(4500)
         self.update()
 
+    def _open_aura_sync(self) -> None:
+        self.aura_page.setCurrentIndex(1)
+        if self.engine.key in self.effect_view.live.options:
+            self.effect_view.select_live(self.engine.key)
+        elif self.engine.key == "creator":
+            self.quick_profile.setCurrentIndex(self.creator.profile.currentIndex())
+            self.effect_view.choose_profile()
+        else:
+            self.effect_view.select_panel(None)
+        super().run(lambda: self.show_tab(self.embedded["Aura Sync"]))
+        # Restore a local palette only after show_tab has read the firmware defaults.
+        if self.engine.key == "aura_basic":
+            self.effect_view.resume_basic()
+
     def go(self, page, *, reference=False):
         if page not in {"Home", "Devices", *self.embedded} or (
             page in ui20.INACTIVE_MENU and not reference
@@ -654,7 +662,7 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
         if page != "Scenario Profile":
             self.library.editor.picker(False)
         if page == "Games Library":
-            self.pages.setCurrentIndex(3)
+            self.pages.setCurrentIndex(self.embedded[page])
             if not self.library.view.intro:
                 super().run(self.library.refresh)
         elif page == "Scenario Profile":
@@ -669,19 +677,10 @@ QPushButton#hit:hover {background:rgba(120,30,30,18);}
                 self.appearance.switch(0)
             elif page == "Manual":
                 self.manual.open()
+        elif page == "Aura Sync":
+            self._open_aura_sync()
         elif embedded:
-            if page == "Aura Sync":
-                self.aura_page.setCurrentIndex(1)
-                if self.engine.key in self.effect_view.live.options:
-                    self.effect_view.select_live(self.engine.key)
-                elif self.engine.key == "creator":
-                    self.quick_profile.setCurrentIndex(self.creator.profile.currentIndex())
-                    self.effect_view.choose_profile()
-                else:
-                    self.effect_view.select_panel(None)
             super().run(lambda: self.show_tab(self.embedded[page]))
-            if page == "Aura Sync" and self.engine.key == "aura_basic":
-                self.effect_view.resume_basic()
         elif page == "Home":
             super().run(lambda: self.show_tab(0))
         if page in ("Account", "Content Platform"):

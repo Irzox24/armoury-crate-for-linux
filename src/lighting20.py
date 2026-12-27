@@ -3,6 +3,7 @@ The user service applies separate awake zones and the desktop idle overlay.
 """
 
 import json
+import logging
 import os
 import tempfile
 from pathlib import Path
@@ -11,6 +12,7 @@ import dbus
 
 import aura
 
+logger = logging.getLogger(__name__)
 NAME = "local.rog.G531GD.Lighting"
 PATH = "/Lighting"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "ROG-G531GD/lighting.json"
@@ -215,6 +217,7 @@ class Policy:
                     aura.properties(obj).Set(aura.AURA, "LedPower", old, timeout=3)
                 self.refresh(True)
             except Exception as rollback:
+                logger.debug("Lighting policy rollback failed", exc_info=True)
                 raise RuntimeError(f"{error} Periksa lampu, pemulihan gagal. {rollback}") from error
             raise
         return dict(data, **firmware(state), brightness=int(state["Brightness"]))
@@ -262,9 +265,12 @@ def listen():
             schedule(1300)
 
     def changed(interface, values, invalidated, path=None):
-        if interface == aura.AURA and path.startswith(aura.ROOT + "/aura/1866_"):
-            if {"LedPower", "Brightness", "LedMode", "LedModeData"} & (set(values) | set(invalidated)):
-                schedule(200)
+        if (
+            interface == aura.AURA
+            and path.startswith(aura.ROOT + "/aura/1866_")
+            and {"LedPower", "Brightness", "LedMode", "LedModeData"} & (set(values) | set(invalidated))
+        ):
+            schedule(200)
 
     watcher = IdleWatcher(0, lambda _: schedule(20))
     policy = Policy(watcher)

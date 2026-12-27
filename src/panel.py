@@ -1,5 +1,6 @@
 """Desktop controls for the local ROG Strix G531GD."""
 from collections import deque
+import logging
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ import lighting20
 import telemetry
 from aura import read, properties, proxy, PLATFORM, AURA, ARMOURY
 
+logger = logging.getLogger(__name__)
 UNIT = 'rog-g531gd-lightbar.service'
 ICON = str(Path(__file__).resolve().parent/'assets/rog/fearless-eye.svg')
 PROFILES = {2: 'Quiet', 0: 'Balanced', 1: 'Performance'}
@@ -101,7 +103,7 @@ def unit(value, suffix):
 
 def service(*args):
     r = subprocess.run(['/usr/bin/systemctl', '--user', *args, UNIT],
-                       capture_output=True, text=True, timeout=5)
+                       capture_output=True, text=True, timeout=5, check=False)
     if r.returncode and args[0] != 'is-active':
         raise RuntimeError(r.stderr.strip() or 'Gagal mengubah layanan light bar.')
     return not r.returncode
@@ -270,6 +272,7 @@ class Panel(QWidget):
                 self.status.setStyleSheet('color:#adb2c3')
                 self.status.setText(message)
         except Exception as exc:
+            logger.debug("Panel action failed", exc_info=True)
             self.status.setStyleSheet('color:#ff95a8')
             self.status.setText(str(exc)[:155])
 
@@ -523,7 +526,7 @@ class Panel(QWidget):
             self.sync_state()
 
     def brightness(self):
-        obj, state = aura.controller()
+        obj, _ = aura.controller()
         try:
             verified(obj, AURA, 'Brightness', dbus.UInt32(self.bright.currentData()))
         finally:
@@ -653,12 +656,14 @@ class Panel(QWidget):
         try:
             for key, value in desired.items():
                 flag, prop = 'ChangePlatformProfileOn'+key, 'PlatformProfileOn'+key
-                if value is not None and value != data[prop]:
+                enabled = value is not None
+                profile_changed = enabled and value != data[prop]
+                if profile_changed:
                     touched = True
                     verified(obj, PLATFORM, prop, dbus.UInt32(value))
-                if bool(data[flag]) != (value is not None):
-                    verified(obj, PLATFORM, flag, dbus.Boolean(value is not None))
-                if key == active and value is not None and (value != data[prop] or not data[flag]):
+                if bool(data[flag]) != enabled:
+                    verified(obj, PLATFORM, flag, dbus.Boolean(enabled))
+                if key == active and enabled and (profile_changed or not data[flag]):
                     live = value
                     touched = True
         finally:

@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 from copy import deepcopy
+from itertools import pairwise
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -23,6 +24,19 @@ def profile():
 
 
 class Colors(TestCase):
+    def test_sampled_fade_and_yt_edits_round_identically_at_the_loop_seam(self):
+        first, last = "#0001ff", "#ff0280"
+        sampled = {"source": "1", "frames": [[first] * 7, [last] * 7]}
+        edited = profile()
+        program20.keep_source(edited)
+        edited["frames"][0][0] = first
+        edited["frames"][-1][0] = last
+        for fraction, expected in ((0.25, "#d70294"), (0.5, "#8002c0"), (1, first)):
+            with self.subTest(fraction=fraction):
+                for project in (sampled, edited):
+                    pos = len(project["frames"]) - 1 + fraction
+                    self.assertEqual(layers20.render(project, pos)[0], expected)
+
     def test_original_program_and_smooth_playback(self):
         data = profile()
         self.assertEqual(
@@ -35,7 +49,7 @@ class Colors(TestCase):
         self.assertTrue(all(f[0] == (255, 0, 255) for f in frames))
         raw = [zoned(f) for f in frames]
         self.assertGreater(len(set(raw)), 360)
-        self.assertLess(max(abs(x - y) for a, b in zip(raw, raw[1:]) for x, y in zip(a, b)), 10)
+        self.assertLess(max(abs(x - y) for a, b in pairwise(raw) for x, y in zip(a, b)), 10)
         self.assertEqual(frames[48], list(map(from_hex, layers20.render(data, 2))))
         a = program20.yt(2, (0, 0))
         b = program20.yt(2, (1, 1))

@@ -130,9 +130,8 @@ class Settings(TestCase):
             self.policy.set("boot", True)
         self.assertFalse(self.state["LedPower"][0][0][1])
         self.raw.side_effect = None
-        with patch.object(lights, "save", side_effect=OSError("Write failed")):
-            with self.assertRaises(OSError):
-                self.policy.set("ac_keyboard", False)
+        with patch.object(lights, "save", side_effect=OSError("Write failed")), self.assertRaises(OSError):
+            self.policy.set("ac_keyboard", False)
         self.assertTrue(self.policy.config["ac_keyboard"])
         self.assertEqual(self.policy.mask, (True, True))
         self.assertEqual(self.packet(), "5dbd010c050200")

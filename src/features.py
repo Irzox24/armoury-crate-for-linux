@@ -9,7 +9,6 @@ from PyQt6.QtCore import QEvent, QPointF, QSettings, QSize, Qt
 from PyQt6.QtGui import (
     QColor,
     QIcon,
-    QImageReader,
     QPainter,
     QPen,
     QPixmap,
@@ -26,7 +25,6 @@ from PyQt6.QtWidgets import (
     QSizePolicy,
     QStackedWidget,
     QStyle,
-    QWidget,
 )
 
 import live_aura
@@ -35,7 +33,7 @@ import pages20
 import ui20
 from creator import ART, Creator
 from effects20 import EffectSlider, available
-from panel import column, combo, label, read, row
+from panel import combo, label, read
 
 EFFECTS = {0: "Statis", 1: "Bernapas", 9: "Berkedip", 2: "Siklus warna", 3: "Pelangi"}
 TILES = [
@@ -52,15 +50,6 @@ TILES = [
     (15, "dark", "Gelap"),
     (16, "ai_lighting", "Aura AI"),
 ]
-
-
-def svg(name):
-    reader = QImageReader(str(ART / (name + ".svg")))
-    reader.setScaledSize(QSize(144, 144))
-    return QPixmap.fromImage(reader.read())
-
-
-CENTER = Qt.AlignmentFlag.AlignCenter
 PAGES = [
     "Home",
     "Devices",
@@ -81,18 +70,6 @@ ACCENTS = {
 
 def settings():
     return QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "ROG-G531GD", "Control")
-
-
-def heading(name):
-    mark = label("◥◥◥")
-    mark.setStyleSheet("font-size:13px;color:#f40022;")
-    return row(mark, label(name, "heading"), None)
-
-
-def block(*items):
-    w = QWidget()
-    w.setLayout(column(*items))
-    return w
 
 
 class EffectButton(QPushButton):
@@ -182,7 +159,6 @@ class EffectButton(QPushButton):
             i = self.owner.mode.findData(10)
         if i >= 0:
             self.owner.mode.setCurrentIndex(i)
-            view.dirty = self.owner.engine.key is not None or view.current_effect() != view.loaded_effect
             view.update_state()
 
     def paintEvent(self, event):
@@ -286,8 +262,7 @@ class AuraPages:
             self.creator.refresh()
             for i in (0, 1):
                 self.aura_page.widget(i).setEnabled(self.creator.available)
-        self.effect_view.loaded_effect = self.effect_view.current_effect()
-        self.effect_view.dirty = False
+        self.effect_view.loaded_mode = self.mode.currentData()
         self.effect_view.update_state()
         return "Kecerahan langsung berubah."
 
@@ -307,9 +282,6 @@ class AuraPages:
                     login20.remember(self, record["name"], record["project"])
         return message
 
-    def toggle_sync(self):
-        return super().toggle_sync()
-
     def pick(self, i):
         old = self.palette_rgb[i].name()
         super().pick(i)
@@ -327,8 +299,7 @@ class AuraPages:
             raise
         self.engine.stop(restore=False)
         login20.forget(self)
-        self.effect_view.loaded_effect = self.effect_view.current_effect()
-        self.effect_view.dirty = False
+        self.effect_view.loaded_mode = self.mode.currentData()
         self.effect_view.update_state()
         return result
 
@@ -342,9 +313,9 @@ class AuraPages:
             view.select_live(self.engine.key)
         elif self.engine.key == "aura_basic":
             view.resume_basic()
-        elif view.loaded_effect:
+        elif view.loaded_mode is not None:
             view.select_panel(None)
-            self.mode.setCurrentIndex(self.mode.findData(view.loaded_effect[0]))
+            self.mode.setCurrentIndex(self.mode.findData(view.loaded_mode))
             self.select_effect()
 
     def paint_colors(self):

@@ -1,6 +1,7 @@
 """G531GD pages with native input and read-only states for unexposed options."""
 
 from pathlib import Path
+from typing import ClassVar
 
 import dbus
 from PyQt6.QtCore import QPointF, QRectF, QSignalBlocker, QSize, Qt, QTimer
@@ -127,7 +128,9 @@ def chevron(p, x, y, expanded=True, hover=False):
 
 
 class Device(Page):
-    BASIC = {0: "Statis", 1: "Bernapas", 9: "Berkedip", 2: "Siklus warna", None: "Aura Sync"}
+    BASIC: ClassVar[dict[int | None, str]] = {
+        0: "Statis", 1: "Bernapas", 9: "Berkedip", 2: "Siklus warna", None: "Aura Sync"
+    }
 
     def __init__(self, w):
         super().__init__(w)
@@ -473,13 +476,18 @@ class Device(Page):
         self.update()
 
     def sample(self):
-        if self.index == 3 and self.isVisible() and not self.owner.isMinimized():
-            # Physical brightness keys also work while this page is open.
-            if not self.brightness.isSliderDown() and self.brightness.isEnabled():
-                value = number(lighting20.BRIGHTNESS)
-                if value in range(4) and value != self.brightness.value():
-                    self.owner.bright.setCurrentIndex(self.owner.bright.findData(value))
-                    self.read_level()
+        # Follow physical brightness keys without overriding an active slider drag.
+        if (
+            self.index == 3
+            and self.isVisible()
+            and not self.owner.isMinimized()
+            and not self.brightness.isSliderDown()
+            and self.brightness.isEnabled()
+        ):
+            value = number(lighting20.BRIGHTNESS)
+            if value in range(4) and value != self.brightness.value():
+                self.owner.bright.setCurrentIndex(self.owner.bright.findData(value))
+                self.read_level()
         if self.index != 4:
             return
         w = self.owner
@@ -638,7 +646,7 @@ class Device(Page):
 class Zones(Page):
     """Native controls over the two observed positions of Pengaturan Umum."""
 
-    SWITCHES = {
+    SWITCHES: ClassVar[dict[str, tuple[int, int, str]]] = {
         "boot": (1741, 261, "Boot up, Shut down"),
         "awake": (1665, 370, "Bangun"),
         "battery_keyboard": (1710, 514, "Keyboard saat memakai baterai"),

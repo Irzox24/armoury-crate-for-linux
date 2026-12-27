@@ -9,7 +9,24 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PyQt6.QtCore import QObject, QProcess, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
+import live_aura
 import monitor20
+
+
+class PlaybackMonitorTest(TestCase):
+    def test_only_exact_output_monitor_in_source_name_column_is_accepted(self):
+        rows = "speaker.monitor\n1\tmicrophone\tspeaker.monitor\n2\tspeaker.monitor.other\tPipeWire\n"
+        with patch("live_aura.subprocess.check_output") as query:
+            query.side_effect = ["speaker\n", rows, "speaker\n", rows + "3\tspeaker.monitor\tPipeWire\n"]
+            with self.assertRaisesRegex(RuntimeError, "Monitor keluaran audio tidak ditemukan"):
+                live_aura.playback_monitor()
+            self.assertEqual(live_aura.playback_monitor(), "speaker.monitor")
+
+    def test_missing_sink_stops_before_listing_sources(self):
+        with patch("live_aura.subprocess.check_output", return_value="\n") as query:
+            with self.assertRaisesRegex(RuntimeError, "Keluaran audio tidak tersedia"):
+                live_aura.playback_monitor()
+            query.assert_called_once_with(["pactl", "get-default-sink"], text=True, timeout=2)
 
 
 class FakeProcess(QObject):
@@ -86,7 +103,7 @@ class MeterTest(TestCase):
         child = self.attach()
         with (
             patch("monitor20.monotonic", return_value=10.0) as clock,
-            patch("live_aura.stereo", return_value=(0.55, 0.9)) as level,
+            patch("monitor20.stereo", return_value=(0.55, 0.9)) as level,
         ):
             child.data = bytes(3)
             child.readyReadStandardOutput.emit()

@@ -56,6 +56,36 @@ class PanelTest(TestCase):
                 self.assertEqual(w.speed.isEnabled(),val[0]!=0)
                 self.assertEqual(w.direction.isEnabled(),val[0]==3)
 
+    def test_inactive_source_edit_restores_live_mode_even_after_failure(self):
+        w = self.w
+        w.auto["Ac"].setCurrentIndex(w.auto["Ac"].findData(0))
+        w.auto["Battery"].setCurrentIndex(0)
+        state = {
+            "PlatformProfile": 2,
+            "PlatformProfileOnAc": 1,
+            "ChangePlatformProfileOnAc": True,
+            "ChangePlatformProfileOnBattery": False,
+        }
+        for error in (None, RuntimeError("write failed")):
+            with (
+                self.subTest(error=error),
+                patch("panel.proxy"),
+                patch("panel.read", return_value="0"),
+                patch("panel.properties") as props,
+                patch("panel.verified", side_effect=[error, None]) as write,
+            ):
+                props.return_value.GetAll.return_value = state
+                props.return_value.Get.return_value = 0
+                if error:
+                    with self.assertRaisesRegex(RuntimeError, "write failed"):
+                        w.set_auto()
+                else:
+                    w.set_auto()
+                self.assertEqual(
+                    [call.args[2:] for call in write.call_args_list],
+                    [("PlatformProfileOnAc", 0), ("PlatformProfile", 2)],
+                )
+
     def test_platform(self):
         w = self.w
         w.show_tab(2)

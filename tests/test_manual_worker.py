@@ -48,16 +48,25 @@ class ManualTests(TestCase):
         return tuple(worker.read(p) for p in (self.limit, self.turbo, self.fan, self.peer))
 
     def command(self):
-        source = Path(worker.__file__).read_text()
-        self.assertEqual(source.count("SYS = Path('/sys')"), 1)
-        source = source.replace("SYS = Path('/sys')", f"SYS = Path({str(self.root)!r})")
-        source = source.replace('os.geteuid() != 0', 'False')
-        return [sys.executable, '-I', '-S', '-B', '-u', '-c', source, *ARGS]
+        # Keep the real pipe lifecycle while isolating sysfs in the child process.
+        source = """
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, sys.argv.pop(1))
+import manual_worker
+
+manual_worker.SYS = Path(sys.argv.pop(1))
+with patch.object(manual_worker.os, "geteuid", return_value=0):
+    manual_worker.main()
+"""
+        return [sys.executable, '-I', '-S', '-B', '-u', '-c', source, Path(worker.__file__).parent, self.root, *ARGS]
 
     def test_closed_before_authorization(self):
         # A nonexistent board would cause an error if the worker even probed it.
         (self.root / 'class/dmi/id/board_name').unlink()
-        result = subprocess.run(self.command(), input=b'', capture_output=True, timeout=3)
+        result = subprocess.run(self.command(), input=b'', capture_output=True, timeout=3, check=False)
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b'', b''))
 
     def test_pipe_lifetime(self):
@@ -168,7 +177,7 @@ class ManualTests(TestCase):
                           (self.turbo, '0'), (self.fan, '2'), (self.limit.with_name('min_perf_pct'), '25')):
             original = worker.read(path)
 
-            def poll(ms):
+            def poll(ms, path=path, new=new):
                 if ms:
                     self.assertEqual(ms, 1000)
                     self.assertNotEqual(worker.read(path), new)

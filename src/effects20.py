@@ -206,7 +206,6 @@ class BasicPanel(Surface):
         self.edit()
 
     def edit(self):
-        self.view.dirty = True
         self.view.update_state()
         if self.isVisible() and self.isEnabled():
             self.owner.run(self.apply)
@@ -227,23 +226,19 @@ class BasicPanel(Surface):
             direction=self.owner.direction.currentData() if self.key == 3 else self.axis,
         )
 
-    def playing(self):
-        engine = self.owner.engine
-        return engine.key == "aura_basic" and engine.pattern.opt == self.options()
-
-    def apply(self):
+    def apply(self) -> None:
         if not self.isVisible() or not self.isEnabled() or self.key != self.owner.mode.currentData():
             return
         if not self.local():
             self.owner.apply_effect()
-        elif not self.playing():
-            opts = self.options()
-            engine = self.owner.engine
-            if engine.key == "aura_basic":
-                engine.pattern.opt = opts
-                engine.tick()
-            else:
-                engine.start("aura_basic", opts)
+            return
+        engine = self.owner.engine
+        options = self.options()
+        if engine.key != "aura_basic":
+            engine.start("aura_basic", options)
+        elif engine.pattern.opt != options:
+            engine.pattern.opt = options
+            engine.tick()
 
     def resume(self):
         w = self.owner
@@ -265,7 +260,6 @@ class BasicPanel(Surface):
             w.rate.setValue(options["speed"] // 2)
         with QSignalBlocker(self.speed):
             self.speed.setValue(options["speed"])
-        self.view.dirty = True
         self.view.update_state()
 
     def refresh(self, key):

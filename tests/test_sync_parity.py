@@ -93,6 +93,17 @@ class SyncParity(TestCase):
         self.assertEqual(w.engine.key, "aura_basic")
         self.led.assert_not_called()
 
+    def test_reselecting_static_keeps_running_gradient(self):
+        w = self.w
+        self.click(self.basic.grad)
+        self.assertEqual(w.engine.key, "aura_basic")
+        pattern = w.engine.pattern
+        self.click(w.tiles_aura[0])
+        self.assertIs(w.engine.pattern, pattern)
+        self.assertEqual(self.basic.palette, "gradient")
+        self.output.close.assert_not_called()
+        self.led.assert_not_called()
+
     def test_slider_and_random(self):
         w, b = self.w, self.basic
         for size in [(850, 480), (1366, 768), (1920, 1080)]:
@@ -152,6 +163,17 @@ class SyncParity(TestCase):
         self.led.assert_not_called()
         self.output.send.assert_not_called()
         self.no_extra_buttons()
+
+    def test_failed_firmware_write_restores_static_mode(self):
+        w = self.w
+        self.assertEqual(w.mode.currentData(), 0)
+        self.led.side_effect = RuntimeError("Perubahan ditolak")
+        self.click(w.tiles_aura[1])
+        self.led.assert_called_once()
+        self.assertIn("Perubahan ditolak", w.status.text())
+        self.assertEqual(w.mode.currentData(), 0)
+        self.assertEqual(self.basic.key, 0)
+        self.assertTrue(self.basic.isVisible())
 
     def test_failed_firmware_write_keeps_active_profile(self):
         w = self.w
