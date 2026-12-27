@@ -1,10 +1,11 @@
 """Run locally with unittest. Uses read-only D-Bus calls and simulated writes."""
 
 import os
-
-os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from unittest import TestCase, main
 from unittest.mock import patch
+
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+from PyQt6.QtWidgets import QApplication
 
 import aura
 import panel
@@ -49,7 +50,7 @@ class PowerTest(TestCase):
 class PanelTest(TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = panel.application()
+        cls.app = QApplication.instance() or panel.application()
 
     def setUp(self):
         self.w = panel.Panel()

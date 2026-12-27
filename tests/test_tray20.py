@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon, QWidget
 
 import instance20
@@ -19,6 +20,8 @@ class TrayTest(TestCase):
 
     def setUp(self):
         self.w = QWidget()
+        # Match Panel's SVG fallback even if another test created a bare QApplication.
+        self.w.setWindowIcon(QIcon(panel.ICON))
         self.addCleanup(self.w.close)
         self.actions = instance20.Actions(self.w)
         self.tray = instance20.PanelTray(self.w, self.actions)
