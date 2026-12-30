@@ -44,7 +44,7 @@ def check_host():
 
         __import__("edition20")
     except ImportError as exc:
-        raise RuntimeError(f"Dependensi Python belum lengkap ({exc}). Lihat README.md.") from exc
+        raise RuntimeError(f"Dependensi Python belum lengkap ({exc}). Lihat README.id.md.") from exc
     if b"svg" not in QImageReader.supportedImageFormats():
         raise RuntimeError("Plugin Qt SVG belum tersedia. Pasang libqt6svg6.")
     try:
@@ -89,7 +89,7 @@ def files(home, theme_only=False):
             continue
         # Keep the installed layout stable across source tree reorganizations.
         base = SOURCE
-        if item in ("LICENSE", "README.md"):
+        if item in ("LICENSE", "README.md", "README.id.md"):
             base = ROOT
         elif item in ("GUIDE.md", "NOTICE.md"):
             base = ROOT / "docs"

@@ -1,6 +1,6 @@
 # Contributing to Armoury Crate for Linux
 
-[Bahasa Indonesia](../CONTRIBUTING.md) · **English** · [English README](../README.en.md)
+[Bahasa Indonesia](../CONTRIBUTING.md) · **English** · [English README](../README.md)
 
 The ROG Strix G531GD is the first supported model. You can help by documenting another laptop, improving the English documentation, testing the interface, or submitting code. Reports and pull requests in English are welcome.
 
@@ -33,7 +33,7 @@ git remote add upstream https://github.com/Irzox24/armoury-crate-for-linux.git
 git switch -c document-model-support
 ```
 
-Documentation changes need no hardware setup. For application work, review the [runtime dependencies](../README.en.md#install-on-a-g531gd). Keep your changes focused on one model, feature, or bug.
+Documentation changes need no hardware setup. For application work, review the [runtime dependencies](../README.md#install-on-a-g531gd). Keep your changes focused on one model, feature, or bug.
 
 ## Adding a laptop model
 

@@ -19,7 +19,7 @@ class Installation(unittest.TestCase):
         import ui20
 
         tag = "v" + ui20.VERSION
-        for filename in ("README.md", "README.en.md"):
+        for filename in ("README.md", "README.id.md"):
             doc = (installer.ROOT / filename).read_text()
             self.assertIn("releases/tag/" + tag, doc)
             self.assertIn("git clone --branch " + tag, doc)
@@ -46,6 +46,8 @@ class Installation(unittest.TestCase):
                 "rog-native",
                 "LICENSE",
                 "NOTICE.md",
+                "README.md",
+                "README.id.md",
             ):
                 self.assertTrue((app / item).is_file(), item)
             self.assertIn("### Aura Creator", (app / "GUIDE.md").read_text())
